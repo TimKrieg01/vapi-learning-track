@@ -72,7 +72,7 @@ If background traffic makes Jordan hard to hear, denoising can help isolate the 
 
 When Jordan hangs up, the artifact plan governs what Vapi retains or extracts. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract, such as whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
-<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Starter assistant" />
+<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Starter assistant with Vapi endpointing" />
 
 ## Transcription and turn-taking
 

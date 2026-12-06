@@ -59,8 +59,11 @@
       "cachingEnabled": true
     },
     "transcriber": {
-      "provider": "azure",
-      "language": "en-US"
+      "provider": "deepgram",
+      "model": "flux-general-en",
+      "language": "en",
+      "eotThreshold": 0.7,
+      "eotTimeoutMs": 5000
     },
     "firstMessage": "Hi, I'm your Vapi learning assistant. What would you like to explore?",
     "firstMessageInterruptionsEnabled": false,
@@ -104,6 +107,9 @@
       "summaryPlan": { "enabled": false },
       "successEvaluationPlan": { "enabled": false },
       "structuredDataPlan": { "enabled": false }
+    },
+    "startSpeakingPlan": {
+      "smartEndpointingPlan": { "provider": "vapi" }
     },
     "stopSpeakingPlan": {
       "numWords": 0,
