@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
+import { loadApiSettings } from './api-settings'
 
-const apiKey = ref('')
-const region = ref<'us' | 'eu'>('us')
 const busy = ref<'list' | 'create' | null>(null)
 const status = ref('No request sent yet.')
 const output = ref('')
 
-const baseUrl = computed(() => region.value === 'eu'
-  ? 'https://api.eu.vapi.ai'
-  : 'https://api.vapi.ai')
-
-async function request(path: string, method: 'GET' | 'POST', body?: unknown) {
-  const response = await fetch(`${baseUrl.value}${path}`, {
+async function request(path: string, method: 'GET' | 'POST', body: unknown, apiKey: string, region: 'us' | 'eu') {
+  const baseUrl = region === 'eu' ? 'https://api.eu.vapi.ai' : 'https://api.vapi.ai'
+  const response = await fetch(`${baseUrl}${path}`, {
     method,
     headers: {
-      Authorization: `Bearer ${apiKey.value.trim()}`,
+      Authorization: `Bearer ${apiKey}`,
       ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
@@ -39,8 +35,11 @@ async function request(path: string, method: 'GET' | 'POST', body?: unknown) {
 }
 
 async function run(action: 'list' | 'create') {
-  if (!apiKey.value.trim()) {
-    status.value = 'Enter a private API key first.'
+  const settings = loadApiSettings()
+  const apiKey = settings.privateApiKey.trim()
+
+  if (!apiKey) {
+    status.value = 'Save a private API key on the API settings page first.'
     output.value = ''
     return
   }
@@ -50,10 +49,10 @@ async function run(action: 'list' | 'create') {
 
   try {
     if (action === 'list') {
-      await request('/assistant', 'GET')
+      await request('/assistant', 'GET', undefined, apiKey, settings.region)
     } else {
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[T:-]/g, '')
-      await request('/assistant', 'POST', { name: `Learning Track Test ${timestamp}` })
+      await request('/assistant', 'POST', { name: `Learning Track Test ${timestamp}` }, apiKey, settings.region)
     }
   } catch (error) {
     if (!(error instanceof Error && error.message.startsWith('Request failed'))) {
@@ -64,34 +63,11 @@ async function run(action: 'list' | 'create') {
   }
 }
 
-function clearKey() {
-  apiKey.value = ''
-  status.value = 'API key cleared from this page.'
-}
 </script>
 
 <template>
   <section class="api-smoke-test" aria-labelledby="api-test-title">
-    <h2 id="api-test-title">Connection settings</h2>
-
-    <label class="field">
-      <span>Vapi private API key</span>
-      <input
-        v-model="apiKey"
-        type="password"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Paste a private API key"
-      />
-    </label>
-
-    <label class="field">
-      <span>Organization region</span>
-      <select v-model="region">
-        <option value="us">United States · api.vapi.ai</option>
-        <option value="eu">European Union · api.eu.vapi.ai</option>
-      </select>
-    </label>
+    <h2 id="api-test-title">Try Vapi API requests</h2>
 
     <div class="actions">
       <button :disabled="!!busy" @click="run('list')">
@@ -99,9 +75,6 @@ function clearKey() {
       </button>
       <button class="secondary" :disabled="!!busy" @click="run('create')">
         {{ busy === 'create' ? 'Creating…' : 'Create test assistant (POST)' }}
-      </button>
-      <button class="text-button" :disabled="!!busy || !apiKey" @click="clearKey">
-        Clear key
       </button>
     </div>
 

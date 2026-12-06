@@ -40,7 +40,7 @@ export default defineConfig({
     logo: { src: '/brand/vapi-mark.svg', alt: 'Vapi' },
     nav: [
       { text: 'Chapters', link: '/chapters/01-platform-core-concepts' },
-      { text: 'API try-out', link: '/try-it-out' },
+      { text: 'API settings', link: '/api-settings' },
       { text: 'Vapi Docs', link: 'https://docs.vapi.ai/' },
     ],
     sidebar: [
