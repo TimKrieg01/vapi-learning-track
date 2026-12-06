@@ -72,6 +72,8 @@ If background traffic makes Jordan hard to hear, denoising can help isolate the 
 
 When Jordan hangs up, the artifact plan governs what Vapi retains or extracts. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract, such as whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
+<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Apply the starter assistant" />
+
 ## Transcription and turn-taking
 
 Voice activity detection (VAD) detects when speech starts or pauses. Endpointing decides whether the caller has finished their turn. Three common ways to make that decision are the transcriber's native signal, Vapi's transcript timing rules, and LiveKit's turn detector. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
@@ -84,11 +86,10 @@ Voice activity detection (VAD) detects when speech starts or pauses. Endpointing
 
 [Endpointing decision order and configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
-### Build the assistant in stages
+Try either endpointing configuration on the assistant above:
 
-Create the baseline assistant with Azure speech recognition, then switch it to Deepgram Flux. Each step reads the assistant first, replaces the managed configuration with the matching resource file, and reads it again to verify the result. Flux's native end-of-turn detection is used by omitting `startSpeakingPlan.smartEndpointingPlan`.
-
-<AssistantWalkthrough />
+<AssistantApply config="/resources/assistants/learning-track-livekit.json" label="Apply LiveKit smart endpointing" :requires-starter="true" />
+<AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Apply Deepgram Flux endpointing" :requires-starter="true" />
 
 ### Interruption detection
 

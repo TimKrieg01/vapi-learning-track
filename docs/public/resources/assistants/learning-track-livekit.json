@@ -1,0 +1,116 @@
+{
+  "resourceKey": "learning-track.assistant",
+  "name": "Learning Track Walkthrough Assistant",
+  "managedFields": [
+    "transcriber",
+    "model",
+    "voice",
+    "firstMessage",
+    "firstMessageInterruptionsEnabled",
+    "firstMessageMode",
+    "voicemailDetection",
+    "clientMessages",
+    "serverMessages",
+    "maxDurationSeconds",
+    "backgroundSound",
+    "modelOutputInMessagesEnabled",
+    "transportConfigurations",
+    "observabilityPlan",
+    "credentials",
+    "hooks",
+    "name",
+    "voicemailMessage",
+    "endCallMessage",
+    "endCallPhrases",
+    "compliancePlan",
+    "metadata",
+    "backgroundSpeechDenoisingPlan",
+    "analysisPlan",
+    "artifactPlan",
+    "startSpeakingPlan",
+    "stopSpeakingPlan",
+    "monitorPlan",
+    "credentialIds",
+    "server",
+    "keypadInputPlan"
+  ],
+  "assistant": {
+    "name": "Learning Track Walkthrough Assistant",
+    "model": {
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "temperature": 0.5,
+      "maxTokens": 250,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a concise voice assistant used to demonstrate Vapi configuration. Answer clearly, ask one question at a time, and do not claim to make changes to Vapi resources."
+        }
+      ],
+      "tools": [],
+      "toolIds": [],
+      "toolRefs": []
+    },
+    "voice": {
+      "provider": "vapi",
+      "voiceId": "Elliot",
+      "version": 2,
+      "speed": 1,
+      "cachingEnabled": true
+    },
+    "transcriber": {
+      "provider": "azure",
+      "language": "en-US"
+    },
+    "firstMessage": "Hi, I'm your Vapi learning assistant. What would you like to explore?",
+    "firstMessageInterruptionsEnabled": false,
+    "firstMessageMode": "assistant-speaks-first",
+    "voicemailDetection": "off",
+    "clientMessages": [
+      "conversation-update",
+      "function-call",
+      "hang",
+      "model-output",
+      "speech-update",
+      "status-update",
+      "transfer-update",
+      "transcript",
+      "tool-calls",
+      "user-interrupted",
+      "voice-input",
+      "workflow.node.started",
+      "assistant.started"
+    ],
+    "serverMessages": [
+      "conversation-update",
+      "end-of-call-report",
+      "function-call",
+      "hang",
+      "speech-update",
+      "status-update",
+      "tool-calls",
+      "transfer-destination-request",
+      "handoff-destination-request",
+      "user-interrupted",
+      "assistant.started"
+    ],
+    "maxDurationSeconds": 600,
+    "backgroundSound": "off",
+    "modelOutputInMessagesEnabled": false,
+    "transportConfigurations": [],
+    "hooks": [],
+    "endCallPhrases": [],
+    "stopSpeakingPlan": {
+      "numWords": 0,
+      "voiceSeconds": 0.2,
+      "backoffSeconds": 1
+    },
+    "startSpeakingPlan": {
+      "waitSeconds": 0.4,
+      "smartEndpointingPlan": {
+        "provider": "livekit",
+        "waitFunction": "2000 / (1 + exp(-10 * (x - 0.5)))"
+      }
+    }
+  }
+}
