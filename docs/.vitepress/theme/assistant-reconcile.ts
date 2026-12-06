@@ -26,11 +26,17 @@ const defaultValues: Record<string, unknown> = {
   'transcriber.endpointing': 10,
   'transcriber.numerals': false,
   'transcriber.profanityFilter': false,
+  'analysisPlan.minMessagesThreshold': 2,
+  'analysisPlan.summaryPlan.timeoutSeconds': 5,
+  'analysisPlan.successEvaluationPlan.timeoutSeconds': 5,
+  'analysisPlan.successEvaluationPlan.rubric': 'PassFail',
+  'analysisPlan.structuredDataPlan.timeoutSeconds': 5,
 }
 
 const emptyEquivalentArrays = new Set([
   'model.tools', 'model.toolIds', 'model.toolRefs', 'hooks', 'transportConfigurations',
   'credentials', 'credentialIds', 'endCallPhrases',
+  'analysisPlan.outcomeIds', 'analysisPlan.structuredDataMultiPlan',
 ])
 
 function normalize(value: unknown, path = ''): unknown {
@@ -105,5 +111,22 @@ export function getAssistantMismatches(
   target: Record<string, unknown>,
   managedFields: string[],
 ): string[] {
-  return managedFields.filter((field) => !same(current[field], target[field], field))
+  const paths: string[] = []
+  function collect(left: unknown, right: unknown, path: string) {
+    if (same(left, right, path)) return
+    const saved = normalize(left, path)
+    const desired = normalize(right, path)
+    if (saved && desired && typeof saved === 'object' && typeof desired === 'object'
+      && !Array.isArray(saved) && !Array.isArray(desired)) {
+      const currentFields = saved as Record<string, unknown>
+      const targetFields = desired as Record<string, unknown>
+      for (const key of new Set([...Object.keys(currentFields), ...Object.keys(targetFields)])) {
+        collect(currentFields[key], targetFields[key], `${path}.${key}`)
+      }
+    } else {
+      paths.push(path)
+    }
+  }
+  for (const field of managedFields) collect(current[field], target[field], field)
+  return paths
 }

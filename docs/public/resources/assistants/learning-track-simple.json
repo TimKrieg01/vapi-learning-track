@@ -100,6 +100,11 @@
     "transportConfigurations": [],
     "hooks": [],
     "endCallPhrases": [],
+    "analysisPlan": {
+      "summaryPlan": { "enabled": false },
+      "successEvaluationPlan": { "enabled": false },
+      "structuredDataPlan": { "enabled": false }
+    },
     "stopSpeakingPlan": {
       "numWords": 0,
       "voiceSeconds": 0.2,
