@@ -72,7 +72,7 @@ If background traffic makes Jordan hard to hear, denoising can help isolate the 
 
 When Jordan hangs up, the artifact plan governs what Vapi retains or extracts. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract, such as whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
-<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Apply the starter assistant" />
+<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Starter assistant" />
 
 ## Transcription and turn-taking
 
@@ -88,8 +88,8 @@ Voice activity detection (VAD) detects when speech starts or pauses. Endpointing
 
 Try either endpointing configuration on the assistant above:
 
-<AssistantApply config="/resources/assistants/learning-track-livekit.json" label="Apply LiveKit smart endpointing" :requires-starter="true" />
-<AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Apply Deepgram Flux endpointing" :requires-starter="true" />
+<AssistantApply config="/resources/assistants/learning-track-livekit.json" label="LiveKit smart endpointing" :requires-starter="true" />
+<AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Deepgram Flux endpointing" :requires-starter="true" />
 
 ### Interruption detection
 

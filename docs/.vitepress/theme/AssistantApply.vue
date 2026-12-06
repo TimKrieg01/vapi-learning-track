@@ -169,8 +169,12 @@ function createInstead() {
 <template>
   <div class="assistant-apply" :class="{ 'is-running': running }">
     <button class="apply-button" type="button" :disabled="running" @click="apply">
-      <span class="apply-icon" aria-hidden="true">{{ running ? '' : '↗' }}</span>
-      {{ running ? 'Applying…' : label }}
+      <img class="apply-logo" :src="withBase('/brand/vapi-mark.svg')" alt="" width="34" height="34">
+      <span class="apply-copy">
+        <span class="apply-caption">{{ running ? 'Applying configuration…' : 'Apply configuration' }}</span>
+        <span class="apply-title">{{ label }}</span>
+      </span>
+      <span class="apply-indicator" aria-hidden="true">{{ running ? '' : '→' }}</span>
     </button>
     <div v-if="running" class="apply-progress" role="status" aria-live="polite">
       <span class="activity-dot" aria-hidden="true"></span>
@@ -189,11 +193,30 @@ function createInstead() {
 
 <style scoped>
 .assistant-apply { margin: .85rem 0 1.15rem; }
-.apply-button { display: inline-flex; min-height: 2.45rem; align-items: center; gap: .55rem; padding: .5rem .85rem; border: 1px solid var(--vp-c-brand-1); border-radius: 8px; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); font: 600 .82rem 'Geist Variable', sans-serif; cursor: pointer; transition: background-color .18s ease, color .18s ease; }
-.apply-button:hover:not(:disabled) { background: var(--vp-c-brand-1); color: #04221f; }
+.apply-button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: .65rem .85rem;
+  border: 1px solid var(--vp-c-brand-1);
+  border-radius: 8px;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-text-1);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.apply-button:hover:not(:disabled) { background: var(--vp-c-brand-1); color: var(--vp-button-brand-text); }
+.apply-button:hover:not(:disabled) :is(.apply-caption, .apply-indicator) { color: inherit; }
 .apply-button:disabled { cursor: wait; }
-.apply-icon { display: inline-grid; width: 1rem; height: 1rem; place-items: center; font: 1rem 'Geist Mono', monospace; }
-.is-running .apply-icon { width: .72rem; height: .72rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+.apply-logo { border-radius: 6px; }
+.apply-copy { display: grid; gap: .15rem; line-height: 1.3; }
+.apply-caption { color: var(--vp-c-brand-1); font-size: .75rem; font-weight: 600; }
+.apply-title { font-size: .95rem; font-weight: 600; }
+.apply-indicator { justify-self: center; color: var(--vp-c-brand-1); font-size: 1.2rem; line-height: 1; }
+.is-running .apply-indicator { width: .85rem; height: .85rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
 .apply-progress { display: flex; max-width: 24rem; align-items: center; gap: .5rem; margin-top: .55rem; color: var(--vp-c-text-2); font-size: .75rem; }
 .activity-dot { width: .42rem; height: .42rem; flex: 0 0 .42rem; border-radius: 50%; background: var(--vp-c-brand-1); animation: pulse 1s ease-in-out infinite alternate; }
 .progress-track { width: 4rem; height: 3px; flex: 0 0 4rem; overflow: hidden; border-radius: 3px; background: var(--vp-c-divider); }
