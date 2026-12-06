@@ -84,6 +84,12 @@ Voice activity detection (VAD) detects when speech starts or pauses. Endpointing
 
 [Endpointing decision order and configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
+### Build the assistant in stages
+
+Create the baseline assistant with Azure speech recognition, then switch it to Deepgram Flux. Each step reads the assistant first, replaces the managed configuration with the matching resource file, and reads it again to verify the result. Flux's native end-of-turn detection is used by omitting `startSpeakingPlan.smartEndpointingPlan`.
+
+<AssistantWalkthrough />
+
 ### Interruption detection
 
 The **Stop Speaking Plan** decides when the assistant yields while it is already speaking. Set `numWords` to require recognized words. Set it to `0` to also use voice activity, with `voiceSeconds` setting the speech duration threshold. After an interruption, `backoffSeconds` gives the caller time to continue before the assistant speaks again. Punctuation timing belongs to the Start Speaking Plan and applies when transcript-based endpointing is active. [Stop speaking plan](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-plan)

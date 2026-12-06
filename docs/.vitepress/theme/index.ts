@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import { onContentUpdated, type Theme } from 'vitepress'
 import { defineComponent, h, nextTick, onMounted, onUnmounted } from 'vue'
 import ChapterQuiz from './ChapterQuiz.vue'
+import AssistantWalkthrough from './AssistantWalkthrough.vue'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import './custom.css'
@@ -103,5 +104,6 @@ export default {
   Layout,
   enhanceApp({ app }) {
     app.component('ChapterQuiz', ChapterQuiz)
+    app.component('AssistantWalkthrough', AssistantWalkthrough)
   },
 } satisfies Theme
