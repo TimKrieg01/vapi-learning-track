@@ -23,3 +23,12 @@ Official references:
 - Vapi Composer reference: https://docs.vapi.ai/composer
 
 Inspect these official docs and the relevant API routes freely when researching or validating learning-track content.
+
+## Walkthrough implementation decisions
+
+- Keep the private API key, optional public API key, and Vapi region in `sessionStorage` only. Do not persist credentials in `localStorage`, cookies, source files, or a backend. Keep the settings explanation brief: they are stored on the user's device for the browser session and cleared when it ends.
+- Before any walkthrough action that needs Vapi credentials, check that the private API key is configured. If it is missing, show a clear warning with a link to API Settings; the user can save settings and return to the action.
+- Persist resource IDs in `localStorage`, scoped by Vapi region and organization, and map stable walkthrough resource keys to Vapi IDs. Use those IDs for later GET, PATCH, and related operations.
+- If an operation expects an existing resource but has no saved ID (or the saved ID no longer resolves), look for an exact name match. Ask the user to confirm before applying the target configuration to a match. If they decline, create a new resource and replace that walkthrough key's mapping. If there is no match, stop with an actionable error instead of silently creating during an update.
+- Keep public desired-state payloads as JSON under `docs/public/resources/`, grouped by resource type and walkthrough step. UI actions should reference these files by stable action key; one action may apply multiple related resources. Do not put credentials or organization-specific IDs in these files.
+- Treat each step's JSON as the target for the fields that step manages. Explicitly send the complete intended values for those fields so learner edits within that scope are overwritten; leave fields outside the scope alone. Vapi's [assistant update route](https://docs.vapi.ai/api-reference/assistants/update) is `PATCH /assistant/:id` and updates specified fields, so do not assume omitted fields are deleted. For fields that must be cleared or removed, use the API's verified empty/null semantics and confirm the resulting resource with GET.

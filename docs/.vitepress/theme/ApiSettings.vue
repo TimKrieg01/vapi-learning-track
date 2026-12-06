@@ -10,7 +10,12 @@ import {
 const settings = reactive(emptyApiSettings())
 const status = ref('Settings have not been saved in this tab yet.')
 
-onMounted(() => Object.assign(settings, loadApiSettings()))
+onMounted(() => {
+  Object.assign(settings, loadApiSettings())
+  if (settings.privateApiKey || settings.publicApiKey) {
+    status.value = 'Saved settings loaded for this tab.'
+  }
+})
 
 function save() {
   saveApiSettings(settings)
@@ -64,11 +69,7 @@ function clear() {
     </div>
 
     <p class="status" role="status">{{ status }}</p>
-    <p class="note">
-      Settings are saved in this tab's <code>sessionStorage</code>. They survive navigation and reloads in this tab,
-      but are normally cleared when the tab is closed. They are not sent to this site's host. The private key remains
-      available to scripts running on this page while saved.
-    </p>
+    <p class="note">For security, settings stay on this device for the browser session and are cleared when it ends.</p>
   </section>
 </template>
 

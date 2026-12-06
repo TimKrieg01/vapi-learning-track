@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { withBase } from 'vitepress'
 import { loadApiSettings } from './api-settings'
 
 const busy = ref<'list' | 'create' | null>(null)
 const status = ref('No request sent yet.')
 const output = ref('')
+const needsSettings = ref(false)
 
 async function request(path: string, method: 'GET' | 'POST', body: unknown, apiKey: string, region: 'us' | 'eu') {
   const baseUrl = region === 'eu' ? 'https://api.eu.vapi.ai' : 'https://api.vapi.ai'
@@ -39,11 +41,13 @@ async function run(action: 'list' | 'create') {
   const apiKey = settings.privateApiKey.trim()
 
   if (!apiKey) {
-    status.value = 'Save a private API key on the API settings page first.'
+    needsSettings.value = true
+    status.value = 'A private API key is needed for this request.'
     output.value = ''
     return
   }
 
+  needsSettings.value = false
   busy.value = action
   output.value = ''
 
@@ -85,6 +89,9 @@ async function run(action: 'list' | 'create') {
 
     <div class="result" aria-live="polite">
       <p class="status">{{ status }}</p>
+      <p v-if="needsSettings" class="settings-warning" role="alert">
+        <a :href="withBase('/api-settings')">Open API settings</a>, save a private API key, then return here to continue.
+      </p>
       <pre v-if="output"><code>{{ output }}</code></pre>
     </div>
   </section>
@@ -175,6 +182,16 @@ async function run(action: 'list' | 'create') {
   color: var(--vp-c-text-2);
   font-family: var(--vp-font-family-mono);
   font-size: 0.85rem;
+}
+
+.settings-warning {
+  margin: 0.5rem 0;
+  color: var(--vp-c-text-1);
+}
+
+.settings-warning a {
+  color: var(--vp-c-brand-1);
+  font-weight: 650;
 }
 
 .result pre {
