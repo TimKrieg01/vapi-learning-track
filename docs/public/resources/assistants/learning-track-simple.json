@@ -190,6 +190,7 @@
       }
     },
     "compliancePlan": {
+      "zdrEnabled": false,
       "securityFilterPlan": {
         "enabled": true,
         "mode": "reject",
