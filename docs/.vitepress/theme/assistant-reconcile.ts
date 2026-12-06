@@ -39,6 +39,7 @@ function normalize(value: unknown, path = ''): unknown {
     return value.map((item, index) => normalize(item, `${path}.${index}`))
   }
   if (value === null) return undefined
+  if (path === 'voice.version' && (value === 1 || value === 2)) return String(value)
   if (typeof value !== 'object') {
     if (Object.hasOwn(defaultValues, path) && defaultValues[path] === value) return undefined
     return value
@@ -51,26 +52,26 @@ function normalize(value: unknown, path = ''): unknown {
     const normalized = normalize(child, childPath)
     if (normalized !== undefined) result[key] = normalized
   }
-  return result
+  return path === 'analysisPlan' && Object.keys(result).length === 0 ? undefined : result
 }
 
-function same(left: unknown, right: unknown): boolean {
-  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right))
+function same(left: unknown, right: unknown, path: string): boolean {
+  return JSON.stringify(normalize(left, path)) === JSON.stringify(normalize(right, path))
 }
 
 function clearValue(value: unknown): unknown {
   return Array.isArray(value) ? [] : null
 }
 
-function diff(current: unknown, target: unknown): unknown {
-  if (same(current, target)) return undefined
+function diff(current: unknown, target: unknown, path: string): unknown {
+  if (same(current, target, path)) return undefined
   if (Array.isArray(target) || Array.isArray(current)) return target ?? clearValue(current)
   if (target && typeof target === 'object' && current && typeof current === 'object') {
     const result: Record<string, unknown> = {}
     const left = current as Record<string, unknown>
     const right = target as Record<string, unknown>
     for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
-      const next = Object.hasOwn(right, key) ? diff(left[key], right[key]) : clearValue(left[key])
+      const next = diff(left[key], right[key], `${path}.${key}`)
       if (next !== undefined) result[key] = next
     }
     return Object.keys(result).length ? result : undefined
@@ -85,9 +86,7 @@ export function buildAssistantPatch(
 ): Record<string, unknown> {
   const patch: Record<string, unknown> = {}
   for (const field of managedFields) {
-    const next = Object.hasOwn(target, field)
-      ? diff(current[field], target[field])
-      : Object.hasOwn(current, field) ? clearValue(current[field]) : undefined
+    const next = diff(current[field], target[field], field)
     if (next !== undefined) patch[field] = next
   }
   return patch
@@ -98,7 +97,7 @@ export function assistantMatchesTarget(
   target: Record<string, unknown>,
   managedFields: string[],
 ): boolean {
-  return managedFields.every((field) => same(current[field], target[field]))
+  return managedFields.every((field) => same(current[field], target[field], field))
 }
 
 export function getAssistantMismatches(
@@ -106,5 +105,5 @@ export function getAssistantMismatches(
   target: Record<string, unknown>,
   managedFields: string[],
 ): string[] {
-  return managedFields.filter((field) => !same(current[field], target[field]))
+  return managedFields.filter((field) => !same(current[field], target[field], field))
 }
