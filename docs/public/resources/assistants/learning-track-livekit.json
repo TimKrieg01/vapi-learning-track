@@ -100,7 +100,7 @@
     "firstMessage": "Thanks for calling Avenford Insurance. I can help you report a motor or home claim. What happened?",
     "firstMessageInterruptionsEnabled": true,
     "firstMessageMode": "assistant-speaks-first",
-    "voicemailDetection": "off",
+    "voicemailDetection": { "provider": "vapi" },
     "clientMessages": [
       "conversation-update",
       "function-call",
