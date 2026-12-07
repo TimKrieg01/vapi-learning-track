@@ -56,6 +56,7 @@ export default defineConfig({
             text: '2. Assistants',
             link: '/chapters/02-assistants',
             items: [
+              { text: 'How voice assistants hold a conversation', link: '/chapters/02-assistants#how-voice-assistants-hold-a-conversation' },
               { text: 'Overview and ontology', link: '/chapters/02-assistants#assistant-overview-and-ontology' },
               { text: 'Core conversation configuration', link: '/chapters/02-assistants#core-conversation-configuration' },
               { text: 'Transcription and turn-taking', link: '/chapters/02-assistants#transcription-and-turn-taking' },

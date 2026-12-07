@@ -2,9 +2,11 @@
 
 Avenford starts with one assistant that greets Jordan and explains how to file a claim. Its configuration determines what it says, how it listens, and what it can do during the call.
 
-## Assistant overview and ontology
+## How voice assistants hold a conversation
 
-An assistant is the configuration Vapi uses to run a conversation. It brings together the language model (LLM), instructions, tools, speech recognition, and voice. In a common *cascaded* setup, the transcriber turns the caller's audio into text, the LLM uses that text and the assistant's instructions to decide what to do, and a voice provider speaks the response. A tool gives the LLM a way to take an action, such as calling an API or transferring the call.
+A conversation moves in **turns**. The caller says something, the assistant responds, and either can pause or interrupt. **Turn-taking** is how the assistant decides when to listen, when to respond, and when to yield.
+
+In a **cascaded** assistant, a transcriber converts the caller’s audio to text, a language model (LLM) generates a reply, and text-to-speech (TTS) turns it into audio. The walkthrough in this chapter uses this pipeline.
 
 ```mermaid
 flowchart LR
@@ -16,7 +18,11 @@ flowchart LR
   Voice --> AudioOut[Spoken response]
 ```
 
-This pipeline is a useful starting mental model, but it is not the only one. Speech-to-speech models work directly with audio and can still take turns: the caller speaks, the model responds, and then the caller takes another turn. GPT Live is a full-duplex option that can keep listening while it speaks, so it can react to an interruption or a new detail during its response. The audio path changes, while the assistant still has a role, instructions, and possible tools. See [GPT Live](https://docs.vapi.ai/gpt-live/overview) for its model-specific behavior and constraints.
+A **speech-to-speech** model takes audio in and generates audio directly. In Vapi, **GPT Live** can keep listening while it speaks, so it can react if the caller interrupts or adds a detail. [GPT Live](https://docs.vapi.ai/gpt-live/overview)
+
+## Assistant overview and ontology
+
+An assistant is the configuration Vapi uses to run a conversation. It defines the assistant’s instructions and model, how speech is handled, and which tools it can use. A tool lets the assistant take an action, such as looking up a policy or transferring the call.
 
 ## Core conversation configuration
 
@@ -82,9 +88,69 @@ Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashb
 
 ## Transcription and turn-taking
 
-Transcription turns speech into text. **Endpointing** decides when the caller has finished their turn and the LLM can start generating a response. A pause could mean the caller is done, or it could mean they’re looking for the next digit of a policy number. If the assistant starts too early, it can cut the caller off or respond to an incomplete number. If it always waits longer, even a quick answer like “okay” can feel slow.
+**Voice activity detection** (VAD) detects when speech starts or pauses. **Endpointing** decides whether the caller has finished their turn. In the cascaded examples below, that decision sends the transcript to the LLM. Waiting longer at this step adds to the silence the caller hears. Transcription, model generation, speech synthesis, and network transport also contribute to the gap before the reply. [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
-Vapi gives you four ways to make that decision: Vapi’s transcript timing rules, LiveKit’s English turn detector, the transcriber’s built-in end-of-turn detection, or your own endpointing server. You’ll try the first three on the same assistant. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+### Turn-taking with a fixed silence timer
+
+The assistant asks if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. In this example, a simple timer treats half a second of silence as the end of either turn. Bars show when speech or processing is happening. Diamonds mark when the transcript goes to the LLM. Times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
+
+```mermaid
+gantt
+    accTitle: Two caller turns with a fixed silence timer
+    accDescr: The assistant waits half a second after Okay and again after one two. It starts asking the caller to repeat while they are still saying three four.
+    dateFormat HH:mm:ss.SSS
+    axisFormat %Ss
+    tickInterval 1second
+    section “Okay”
+    Caller says “Okay”       :done, 00:00:00.000, 00:00:00.300
+    End of turn              :milestone, 00:00:00.800, 0ms
+    LLM generation           :00:00:00.800, 00:00:01.100
+    Speech synthesis         :00:00:01.100, 00:00:01.300
+    Assistant asks for policy number :active, 00:00:01.300, 00:00:02.800
+    section Policy number
+    “My policy number is A B” :done, 00:00:03.200, 00:00:04.200
+    “One two”                 :done, 00:00:04.500, 00:00:05.000
+    “Three four”              :done, 00:00:05.800, 00:00:06.400
+    Premature end of turn     :crit, milestone, 00:00:05.500, 0ms
+    LLM gets “A B one two”   :00:00:05.500, 00:00:05.800
+    Speech synthesis         :00:00:05.800, 00:00:06.000
+    Assistant asks caller to repeat :crit, 00:00:06.000, 00:00:08.500
+```
+
+The pause after “one two” lasts longer than the timer. The LLM gets an incomplete number, and the assistant starts asking the caller to repeat it while they’re still saying “three four.”
+
+### Turn-taking that uses context
+
+The caller uses the same words and pauses. A turn detector that considers what was said can recognize “Okay” as a complete reply and give the caller more time when the policy number sounds unfinished.
+
+```mermaid
+gantt
+    accTitle: Two caller turns with context-aware endpointing
+    accDescr: The assistant responds promptly to Okay and waits through both pauses in the policy number. The model receives all six characters before replying.
+    dateFormat HH:mm:ss.SSS
+    axisFormat %Ss
+    tickInterval 1second
+    section “Okay”
+    Caller says “Okay”       :done, 00:00:00.000, 00:00:00.300
+    End of turn              :milestone, 00:00:00.500, 0ms
+    LLM generation           :00:00:00.500, 00:00:00.800
+    Speech synthesis         :00:00:00.800, 00:00:01.000
+    Assistant asks for policy number :active, 00:00:01.000, 00:00:02.500
+    section Policy number
+    “My policy number is A B” :done, 00:00:03.200, 00:00:04.200
+    “One two”                 :done, 00:00:04.500, 00:00:05.000
+    “Three four”              :done, 00:00:05.800, 00:00:06.400
+    End of turn               :milestone, 00:00:06.900, 0ms
+    LLM gets “A B one two three four” :00:00:06.900, 00:00:07.200
+    Speech synthesis          :00:00:07.200, 00:00:07.400
+    Assistant reads back the number :active, 00:00:07.400, 00:00:08.500
+```
+
+After “three four,” the assistant leaves room for more digits before responding. That small wait gives the caller time to finish the number in one turn.
+
+### Configure turn-taking in Vapi
+
+The **Start Speaking Plan** is `startSpeakingPlan` in the assistant API. Vapi’s heuristics use timing rules under `transcriptionEndpointingPlan`, including a separate timer after a number. LiveKit and custom servers are selected under `smartEndpointingPlan`. Deepgram Flux can use its own end-of-turn signal when the smart endpointing plan is absent. Start with the assistant you just created, then try the same exchange with LiveKit and Deepgram Flux. [Start Speaking Plan](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-plan)
 
 ### 1. Hear the Vapi baseline
 
@@ -116,7 +182,9 @@ If your workflow needs its own turn-taking logic, Vapi can send the current tran
 
 ### Interruption detection
 
-The **Stop Speaking Plan** decides when the assistant yields while it is already speaking. Set `numWords` to require recognized words. Set it to `0` to also use voice activity, with `voiceSeconds` setting the speech duration threshold. After an interruption, `backoffSeconds` gives the caller time to continue before the assistant speaks again. Punctuation timing belongs to the Start Speaking Plan and applies when transcript-based endpointing is active. [Stop speaking plan](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-plan)
+The **Stop Speaking Plan** (`stopSpeakingPlan`) decides when the assistant yields while it’s speaking. Set `numWords` to require recognized words, or set it to `0` to use voice activity and set the speech duration threshold with `voiceSeconds`. Once an interruption qualifies, Vapi clears the speech pipeline. `backoffSeconds` holds assistant audio for a moment so the caller can continue. The `user-interrupted` event can identify the interrupted LLM turn. Vapi’s public docs leave cancellation of the upstream model request unspecified. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
+
+A caller can also resume **before the assistant starts speaking**. Deepgram Flux has an optional early-generation flow where `EagerEndOfTurn` lets an integration start preparing a reply and `TurnResumed` signals that it should discard the draft and keep listening. That behavior depends on how the integration handles the events. [Deepgram’s eager end-of-turn guide](https://developers.deepgram.com/docs/flux/voice-agent-eager-eot)
 
 The stop speaking plan accepts two configurable arrays of strings. `interruptionPhrases` lists words or phrases that make the assistant stop immediately. `acknowledgementPhrases` lists words or phrases the caller can say while the assistant continues speaking. Each assistant can define its own entries, including multiword phrases and expressions callers use in the conversation's language. “Hold on” and “uh-huh” are example entries. The sample also uses a two-word threshold for other speech and a one-second backoff after an interruption. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation)
 
