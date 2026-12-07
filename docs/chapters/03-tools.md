@@ -318,6 +318,10 @@ Now give the claim-intake tool its gate. This fragment works on protected API Re
 
 Keep `callerVerification` reserved for the verification tool. Leave it out of model-facing schemas and other places that write variables, including handoff extraction. When the protected request arrives, your API or handler should authenticate it, look up the verified identity for the call, check that it’s still valid, and decide whether that identity can take the requested action. The alias gates the tool inside Vapi. For GPT-Live assistants, which skip `rejectionPlan`, enforce the gate in your backend. [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain) · [GPT-Live tool behavior](https://docs.vapi.ai/gpt-live/tools)
 
+## Design a caller identity verification flow
+
+> **TODO for the learning track owner.** Add a walkthrough for verifying Jordan before opening up protected claim actions. Cover a flow that checks account details and a stronger flow that asks for a separate authentication factor. Show how Avenford’s backend verifies the caller, how the assistant receives the result, and what happens when verification fails. Chapter 4 will reuse that result for the handoff.
+
 ## Tool messages
 
 When an assistant starts a lookup, a brief “I’ll check that for you” can help the caller follow along. Use the tool’s `messages` array to give it words to say or guidance on how to respond. Which options you can use depends on the tool type.

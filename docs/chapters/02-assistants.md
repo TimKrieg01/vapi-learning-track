@@ -150,9 +150,11 @@ For the first browser call, you can leave most call settings alone. Revisit them
 
 Let’s create the **Avenford FNOL assistant**. It handles the first notice of loss (FNOL) conversation for a fictional motor or home claim. It asks what happened and summarizes what it heard. This starter has no tools attached, so it can practice intake without filing a claim or looking up a policy.
 
+If this is your first Apply, follow [Getting started](../getting-started.md) to connect your demo organization first.
+
 <AssistantApply config="/resources/assistants/learning-track-simple.json" label="Avenford FNOL assistant" />
 
-Once the configuration is applied, open **Avenford FNOL Assistant** in the same organization in the [Vapi Dashboard](https://dashboard.vapi.ai/assistants). Select **Talk** and allow microphone access. You can make this first call in your browser without setting up a phone number.
+Once the configuration is applied, open **Avenford FNOL Assistant** in **Assistants** in the same organization. Use the [US Dashboard](https://dashboard.vapi.ai) or [EU Dashboard](https://dashboard.eu.vapi.ai) to match the region you selected. Select **Talk** and allow microphone access. You can make this first call in your browser without setting up a phone number.
 
 Play Jordan for a minute. Say you’re reporting a fictional car accident, answer a couple of questions, then correct one detail. Listen for whether the assistant asks one question at a time and uses what you already told it. When you hang up, open **Logs → Calls** and find the call. If audio and transcript are available, compare what you said with what the assistant heard. [Test an assistant](https://docs.vapi.ai/assistants/quickstart)
 
@@ -419,6 +421,10 @@ If you manage the rollout from your backend, send the full allocation to `POST /
 
 Compare calls by version. For the new greeting, listen for a clearer opening and check whether more callers get to intake. If it performs worse, move new traffic back to the stable version. Calls already in progress keep their version. If you want to work from an older configuration again, restore it as a new version. [Traffic splitting API](https://docs.vapi.ai/assistants/versioning/traffic-splitting#splitting-via-the-api)
 
+## Check your understanding
+
+<ChapterQuiz :chapter="2" />
+
 ## Further documentation
 
 - [Assistant quickstart](https://docs.vapi.ai/assistants/quickstart)
@@ -427,7 +433,3 @@ Compare calls by version. For the new greeting, listen for a clearer opening and
 - [Voice providers](https://docs.vapi.ai/providers/voice/overview)
 - [Chapter 3: Tools](./03-tools.md)
 - [Dynamic variables](https://docs.vapi.ai/assistants/dynamic-variables)
-
-## Check your understanding
-
-<ChapterQuiz :chapter="2" />

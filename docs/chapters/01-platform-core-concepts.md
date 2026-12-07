@@ -2,9 +2,17 @@
 
 What has to happen between a caller saying hello and an assistant helping them? Start with one call and follow it through Vapi. You’ll meet the pieces you’ll use in later chapters and see where to look when you’re ready to configure them.
 
+Vapi connects callers to the assistant you configure. It runs the conversation through your chosen speech and model providers, calls your tools when the assistant needs them, and gives you a call record to inspect afterward. You decide what the assistant should do and which systems it can use.
+
 Meet **Avenford Insurance**, the fictional insurer we’ll build for throughout the guide. Jordan calls after a car accident. At first, one assistant can greet Jordan and explain what information to prepare. As you add tools and specialist assistants, the same service can verify Jordan’s identity, take the claim, answer policy questions, and report how the call went.
 
+## Take a quick Dashboard tour
+
+If you haven’t connected your demo organization yet, start with [Getting started](../getting-started.md). Then take five minutes in your Vapi Dashboard. Open **Assistants**, **Tools**, and **Squads** to see where you’ll build. Find **Logs → Calls** for individual call records and look for **Boards** and **Monitoring** under **Observe** to see where you’ll check how your assistants are doing over time. An empty demo organization is a good starting point. You’ll see these areas fill in as you work through the track.
+
 ## The platform ontology
+
+Think of the next two diagrams as a map you can come back to. You’ll meet each piece when Jordan’s call needs it.
 
 Start with an **assistant**. It defines how the conversation works. Give it **tools** when it needs to take an action, or put it in a **squad** when several assistants need to work together. Structured outputs help you capture what happened. Evals and Simulations let you test an assistant or squad separately.
 
@@ -69,7 +77,17 @@ flowchart TD
   Results -. where configured .-> Monitoring
 ```
 
-When the call ends, structured outputs can capture results you want to report in Boards or use in monitoring queries where configured. Monitoring checks selected historical calls against thresholds. When you want to test how an assistant handles a particular situation, run an Eval or Simulation separately.
+Here are a few names you’ll see in the call diagram:
+
+| Term | What it means here |
+| --- | --- |
+| WebRTC | The browser audio connection for a web call. You’ll try a browser call with **Talk** in Chapter 2. |
+| Call artifacts | Material you can review after a call, such as a recording, transcript, or logs, depending on the configuration. |
+| Structured output | A result pulled from the call in a shape you define, such as whether Jordan reached intake. |
+| Boards | Vapi’s reporting views for spotting trends across calls. |
+| Monitoring | Scheduled checks that can flag when call data crosses a threshold you set. |
+
+To test how an assistant handles a situation before you put it on a live call, run an **Eval** to check a particular decision or a **Simulation** to test a whole conversation. You’ll try both in Chapter 6.
 
 If you need to call a whole contact list, use a Campaign. It schedules related calls with an assistant or squad through the same outbound path shown above. [Outbound campaigns](https://docs.vapi.ai/outbound-campaigns/overview)
 
@@ -87,7 +105,11 @@ Trace Jordan’s first call before you create anything. Jordan speaks to an assi
 | “What number should I dial?” | An inbound number routed to the assistant or squad. |
 | “Did Jordan get through intake?” | A structured output for the outcome and a test you can run again before the next release. |
 
-You’ll make the first call in Chapter 2. Start there even if you already know which backend or phone provider you’ll use.
+Once you’ve found your way around, [build Jordan’s first assistant in Chapter 2](./02-assistants.md). You’ll map the call you just traced to the settings that make it work.
+
+## Check your understanding
+
+<ChapterQuiz :chapter="1" />
 
 ## Further documentation
 
@@ -113,8 +135,3 @@ You’ll make the first call in Chapter 2. Start there even if you already know 
 - [Simulations](https://docs.vapi.ai/observability/simulations-overview)
 - [Boards](https://docs.vapi.ai/observability/boards-quickstart)
 - [Monitoring](https://docs.vapi.ai/observability/monitoring-quickstart)
-
-## Check your understanding
-
-<ChapterQuiz :chapter="1" />
-

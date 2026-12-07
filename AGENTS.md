@@ -16,6 +16,12 @@ Ease into examples with a natural setup that fits the moment. “Imagine the ass
 
 Teach the first implementation through Jordan’s call at Avenford. When you introduce a capability, show why the call needs it, which options matter, what configuration to start with, and what to check on a test call. Verify API shapes and behavior against Vapi’s guides and API reference. Use links for provider-specific options and deeper reference material.
 
+The full track prepares people to build on Vapi professionally. Expect learners to work through every chapter and encounter all the main capabilities before treating the track as complete. Put **Check your understanding** after the teaching content and before **Further documentation**.
+
+## Planned learning-track content
+
+The project owner will draft the caller identity verification subchapter in Chapter 3 before Squads builds on it. Keep the TODO in place until the owner defines the flow. It should show how a backend can verify a caller using account details or a separate authentication factor, how Vapi receives the result, and how the decision gates access to protected tools and handoffs.
+
 ## Vapi information sources
 
 - The `mcp__vapi_for_dev` server provides `ask_vapi_docs` for searching/reading Vapi documentation and `get_api_schema` for looking up public API schemas. It also exposes Vapi development operations such as assistants, calls, tools, phone numbers, and simulations.

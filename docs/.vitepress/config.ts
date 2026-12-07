@@ -39,19 +39,21 @@ export default defineConfig({
   themeConfig: {
     logo: { src: '/brand/vapi-mark.svg', alt: 'Vapi' },
     nav: [
-      { text: 'Chapters', link: '/chapters/01-platform-core-concepts' },
+      { text: 'Getting started', link: '/getting-started' },
       { text: 'API try-out', link: '/try-it-out' },
       { text: 'API settings', link: '/api-settings' },
       { text: 'Vapi Docs', link: 'https://docs.vapi.ai/' },
     ],
     sidebar: [
       {
-        text: 'Getting started',
+        text: 'Learning track',
         items: [
+          { text: 'Getting started', link: '/getting-started' },
           {
             text: '1. Platform core concepts and ontology',
             link: '/chapters/01-platform-core-concepts',
             items: [
+              { text: 'Take a quick Dashboard tour', link: '/chapters/01-platform-core-concepts#take-a-quick-dashboard-tour' },
               { text: 'The platform ontology', link: '/chapters/01-platform-core-concepts#the-platform-ontology' },
               { text: 'What happens during a conversation', link: '/chapters/01-platform-core-concepts#what-happens-during-a-conversation' },
               { text: 'Pick the next piece to build', link: '/chapters/01-platform-core-concepts#pick-the-next-piece-to-build' },
@@ -83,6 +85,7 @@ export default defineConfig({
               { text: 'API Request configuration', link: '/chapters/03-tools#anatomy-of-an-api-request-tool' },
               { text: 'Trust boundaries', link: '/chapters/03-tools#trust-boundaries-for-tool-inputs' },
               { text: 'Tool rejection plan', link: '/chapters/03-tools#tool-rejection-plan' },
+              { text: 'Caller identity verification', link: '/chapters/03-tools#design-a-caller-identity-verification-flow' },
               { text: 'Tool messages', link: '/chapters/03-tools#tool-messages' },
               { text: 'Tool versioning', link: '/chapters/03-tools#tool-versioning' },
             ],
