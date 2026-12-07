@@ -4,6 +4,14 @@ Jordan asks, “Can you check my claim?” The model can understand the question
 
 Let’s give Avenford’s assistant a way to look up an existing claim or take a new one. Before it goes ahead, it needs Avenford’s backend to verify the caller. You’ll reuse that same decision when you build a handoff in Chapter 4.
 
+### Connect a tool and try it on a call
+
+Start with a read-only lookup in a test environment. Give the tool a specific name, such as `lookup_claim`, and describe when to use it. Tell the assistant to ask for a missing reference, call the lookup when the caller asks for a status, and explain what happened if the tool fails. Leave the actual identity and account checks to the backend.
+
+1. Create a saved tool with the relevant configuration below using the [Create Tool API](https://docs.vapi.ai/api-reference/tools/create). Keep the returned ID. Use a test endpoint and invented claim records to start.
+2. Add the ID to the assistant’s `model.toolIds`. To keep a definition inside one assistant, put it in `model.tools` instead. Keep the assistant’s existing model and prompt when editing its configuration, and publish the version you want to test.
+3. Use **Talk** and ask for the status of a test claim. In **Logs → Calls**, inspect what arguments the assistant sent, what the endpoint returned, and what the caller heard. If the tool wasn’t called, check the instructions and the tool description. If the right call went out but the answer was wrong, inspect the endpoint’s result and how the model used it. [Call logs](https://docs.vapi.ai/observability/logs/call-logs)
+
 ## Built-in tools
 
 Start with what the caller needs. If they’re done, the assistant can hang up. If they need a specialist or another phone line, it can hand off or transfer. Vapi has built-in tools for these actions, each with its own settings.
@@ -322,6 +330,12 @@ When an assistant starts a lookup, a brief “I’ll check that for you” can h
 | `request-failed` | When execution fails. |
 
 If you want the caller to hear a fixed start message in full before the tool runs, set `blocking: true` where supported. With `blocking: false`, execution can begin while the message plays. [Function tool messages](https://docs.vapi.ai/tools/custom-tools#step-3-configure-messages) · [API Request tool messages](https://docs.vapi.ai/tools/api-request/reliability)
+
+### Give a slow or failed request a way out
+
+Jordan is still on the line while the claims service works. Give a synchronous lookup a `timeoutSeconds` that fits the wait you’re comfortable asking the caller to sit through. Use `request-response-delayed` with `timingMilliseconds` to let them know the lookup is still running. In `request-failed`, give them a clear next step if the lookup fails.
+
+Try a known claim first, then an unavailable endpoint. An API Request tool can fail on a non-success response or when its timeout expires. It doesn’t automatically retry those failures. If you retry a read-only lookup in your service, keep the retries within the time budget. Before repeating an operation that writes a claim, check the first attempt’s outcome or have your backend deduplicate it. The caller shouldn’t end up with two claims because the first response was slow. [API Request reliability](https://docs.vapi.ai/tools/api-request/reliability)
 
 ### Guide the response after success or failure
 

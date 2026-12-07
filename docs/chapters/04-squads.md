@@ -54,6 +54,10 @@ Start with two saved assistants. The request below gives Identification a route 
 
 The destination description guides the model's routing decision. Add the [rejection plan below](#gate-a-handoff-on-verification) to enforce the verification requirement.
 
+### Check the first handoff
+
+Start a browser test call on the squad, or use its `squadId` when you place a call. Play Jordan and finish verification, then ask to report an accident. Check three things in order. Identification should take the first turn, the correct handoff tool should fire after verification, and Claims Intake should pick up with a relevant question. If the right assistant answers but asks for information Jordan already gave, inspect the context sent with the handoff before changing its prompt. [Create Call](https://docs.vapi.ai/api-reference/calls/create) · [Pass context and variables](https://docs.vapi.ai/squads/handoff/context-and-variables)
+
 ## Apply squad and member overrides
 
 | Scope | Field | Example |
@@ -81,6 +85,21 @@ Use `tools:append` for inline tools or `model.toolIds` for saved tools in an ove
 **One destination.** Give the tool one entry in `destinations` and describe when to use it. The model decides when to call the tool, and the route is fixed. A router can use several single-destination tools, one per route.
 
 **Multiple destinations.** Put the options in one tool's `destinations` array with distinct descriptions. The model supplies the selected target as the `destination` argument. For example, with members named `Claims Intake` and `Policy Advisor`, it can pass `{"destination":"Claims Intake"}` when the caller wants to open a claim. If you define custom function parameters, keep `destination` required and restrict it to the configured choices. [Handoff destinations](https://docs.vapi.ai/squads/handoff/destinations)
+
+### Let your backend choose the destination
+
+Suppose Avenford routes claims by region, and the allowed destinations live in its own system. Put a destination with `type: "dynamic"` and a `server.url` on the handoff tool. When it runs, your server receives `handoff-destination-request` and returns one destination. Use a saved assistant ID, a squad member name, or an inline assistant as appropriate. Here’s a response that chooses a saved claims specialist after the backend checks the call.
+
+```json
+{
+  "destination": {
+    "type": "assistant",
+    "assistantId": "YOUR_CLAIMS_SPECIALIST_ID"
+  }
+}
+```
+
+Use the fixed destination examples above when you already know the route. Choose a dynamic destination when the decision depends on information your backend owns. Test what happens when the backend refuses the route as well as when it allows it. A handoff continues the conversation with another assistant. If Jordan asks to speak to a person on a phone line, use a Transfer Call tool and choose how the operator receives the call. [Handoff destinations](https://docs.vapi.ai/squads/handoff/destinations) · [Transfer Call tool](https://docs.vapi.ai/tools/transfer-call)
 
 ### Choose what context to pass
 

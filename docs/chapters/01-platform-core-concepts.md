@@ -75,6 +75,20 @@ If you need to call a whole contact list, use a Campaign. It schedules related c
 
 > Think of a saved assistant or squad as a configuration you can reuse. A transient one lives inline for a single operation. An override changes the configuration for that operation while keeping the saved resource available for future calls. On an inbound call, your own server can also supply the configuration when Vapi asks for it.
 
+### Pick the next piece to build
+
+Trace Jordan’s first call before you create anything. Jordan speaks to an assistant, the assistant collects the accident details, and the call ends. You can try that whole exchange in a browser with one saved assistant. Then add one capability at a time and check the piece you just changed.
+
+| What the caller or team needs | What you’ll add |
+| --- | --- |
+| “Help me report what happened.” | An assistant with instructions, a transcriber, and a voice. |
+| “Can you look up my claim?” | A tool that calls Avenford’s backend and gives the assistant a result. |
+| “I also have a question about my policy.” | A handoff to a specialist, with enough context to keep going. |
+| “What number should I dial?” | An inbound number routed to the assistant or squad. |
+| “Did Jordan get through intake?” | A structured output for the outcome and a test you can run again before the next release. |
+
+You’ll make the first call in Chapter 2. Start there even if you already know which backend or phone provider you’ll use.
+
 ## Further documentation
 
 ### Core objects

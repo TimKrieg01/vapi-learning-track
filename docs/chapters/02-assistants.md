@@ -26,14 +26,78 @@ Think of an assistant as the set of decisions you make about a call. You give it
 
 ## Core conversation configuration
 
-Let’s look at the settings you’ll reach for first. The JSON snippets zoom in on the fields we’re using so you can see exactly what each change does.
+Let’s build the assistant in the order Jordan will experience it. First it needs to hear the caller. Then it needs to decide what to say and speak the reply.
 
-- **System prompt** gives the model its job, boundaries, and instructions for using tools. Write it for the model. Put the words the caller should hear first in `firstMessage`.
-- **Model (LLM)** uses the prompt and the conversation to decide what to say or which tool to call. The model you choose affects what it can do, how it responds, how fast it is, and what it costs.
-- **Transcriber** turns the caller’s audio into text in a cascaded pipeline. Depending on the provider, you can tune language, vocabulary, formatting, and end-of-turn detection.
-- **Voice** gives the reply its sound. Try a few voices and check which synthesis settings your provider supports.
-- **Tools** let the assistant take actions or retrieve information. The LLM uses each tool's name and description to decide when to call it. Define a tool inline in `model.tools` or attach a saved, reusable tool by ID in `model.toolIds`. For a saved tool, the assistant can follow **Latest** or pin a specific published version. [Chapter 3: Tools](./03-tools.md#tool-versioning)
-- **First message and first-message mode** let you choose who goes first and what the assistant says if it opens the call.
+### Start with what Jordan says
+
+The `transcriber` turns audio into text. Start with a provider and model that support your callers’ languages, then listen for the things that matter in your workflow. For Avenford, that’s street names, policy numbers, and short replies like “yes.” Deepgram, AssemblyAI, and Soniox are a few options. Depending on the model, you can configure a language, use multilingual recognition, or supply vocabulary hints. Check the actual transcript before trying to fix a misunderstood word in the prompt. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
+
+Here’s the transcriber from the starter. Flux can detect the end of a turn itself, and we’ll let it do that later so you can hear the difference. Its confidence and timeout settings live here under `transcriber`.
+
+```json
+{
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "flux-general-en",
+    "language": "en",
+    "eotThreshold": 0.7,
+    "eotTimeoutMs": 5000
+  }
+}
+```
+
+If transcription stops during a call, Vapi can try the backup configurations you place in `transcriber.fallbackPlan.transcribers`, in the order you list them. If you also enable `fallbackPlan.autoFallback.enabled`, Vapi can choose an alternative after those backups are exhausted. Pick explicit backups if you need to control which providers handle the audio. Give them the language your caller needs, and test the next turn after a switch. Audio sent to the failed connection isn’t replayed, and Flux’s native turn detection won’t carry over to another transcriber. [Transcriber fallbacks](https://docs.vapi.ai/customization/transcriber-fallback-plan)
+
+### Give the model a job
+
+Once Jordan’s words are available, the `model` uses them to decide what to say or do. Choose a provider and model that can follow your workflow and handle the tools you plan to add. Compare them on the same calls. Can the model accept a correction, avoid asking twice, and recover when it’s missing a detail? Then listen for how long it takes to answer and check the cost. Settings such as `maxTokens` and `temperature` are model dependent. Start with a clear prompt before adjusting them. [Model providers](https://docs.vapi.ai/providers/model/overview) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+
+Put the system prompt in a message with `role: "system"` under `model.messages`. Think of it as the instructions you’d give a new colleague before their first shift:
+
+- **Set the role and scope.** Avenford’s assistant takes the initial report for motor or home incidents. It can say what happens next without promising coverage.
+- **Write for a conversation.** Ask one short question at a time. If Jordan already said where it happened, move to the next missing detail. Read back anything they may need to correct.
+- **Give it a path through the call.** Establish what happened, collect the details relevant to the type of claim, then summarize. Show how to recover if it mishears the caller or can’t help.
+- **Make the boundaries concrete.** Use fictional details in this walkthrough. Don’t ask for payment details or government IDs. The starter can summarize a report, but it has no tool to file one.
+
+Here’s a shortened version of what those instructions could look like in the configuration. The Apply button below uses the fuller starter prompt.
+
+```json
+{
+  "model": {
+    "provider": "openai",
+    "model": "gpt-5.6-luna",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You take initial motor and home incident reports for Avenford. Ask one short question at a time and use details the caller already shared. If something is unclear, ask them to repeat it. Summarize the report and invite corrections. Do not promise coverage or say a claim was filed."
+      }
+    ]
+  }
+}
+```
+
+When you connect your claims system in Chapter 3, you can attach saved tools with `model.toolIds` or define them in `model.tools`. Use the prompt to explain when to call them and what to do if they fail. As the workflow grows, give the prompt clear sections for role, spoken style, guardrails, caller context, workflow, and a few representative exchanges. [Voice AI prompting guide](https://docs.vapi.ai/prompting-guide) · [Chapter 3: Tools](./03-tools.md)
+
+### Choose how the reply sounds
+
+The `voice` turns the reply into speech. Start with a provider and `voiceId`. Some providers also ask for a synthesis model. Vapi Voice, Cartesia, and ElevenLabs are examples. Listen to the same greeting, a policy number, and an explanation of what happens next. A voice that sounds good in a short preview may read names or digits differently in a real call. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
+
+The starter uses Vapi Voice’s Elliot at its normal speed. If Jordan finds the summary rushed, try a slightly slower rate on a voice that supports `speed`. Prosody is the rhythm, emphasis, and intonation of speech. Some providers expose controls for it through style, stability, or other model-specific settings. Avenford’s starter also uses `voice.chunkPlan.formatPlan.replacements` to help the voice pronounce the company name. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
+
+Here’s the core voice configuration from the starter. Its pronunciation rules sit alongside these fields under `voice`.
+
+```json
+{
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Elliot",
+    "version": 2,
+    "speed": 1
+  }
+}
+```
+
+Pick a backup under `voice.fallbackPlan.voices` if you want Vapi to try another voice when the primary fails. Use a voice that fits the same language and test how the switch sounds. A backup from another provider can help when the primary provider has an outage. Some failures can still end the call. [Voice fallbacks](https://docs.vapi.ai/voice-fallback-plan)
 
 ### First message and first-message mode
 
@@ -72,11 +136,15 @@ If Jordan calls in and your server chooses who answers, the same variables can c
 
 ### Speech quality and resilience
 
-Denoising can help isolate the caller’s speech. For example, if Jordan calls from a busy street, it can reduce the background traffic that makes their speech hard to hear. If the primary transcriber or voice service fails, a fallback can keep the conversation going. For multilingual calls, choose fallbacks that cover the same languages. [Denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising) · [Transcriber fallback](https://docs.vapi.ai/customization/transcriber-fallback-plan) · [Voice fallback](https://docs.vapi.ai/voice-fallback-plan)
+Picture Jordan calling from a busy road. The transcriber needs to hear their account over the traffic. The starter enables smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi uses Krisp for smart denoising and also offers an optional Fourier plan for more tuning. Start by comparing the audio and transcript with noise similar to what your callers actually hear. Denoising helps with noisy input. A provider fallback helps when a voice or transcriber fails. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
 
 ### Artifact plan
 
-After a call, what will you want to go back and check? A recording lets you hear what played. A transcript lets you read the exchange, and logs let you trace events such as tool calls. Use the artifact plan to choose what Vapi retains or extracts. For Avenford, a structured output could tell you whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
+Before your first call, decide what you’ll want to check afterward. Use `artifactPlan.recordingEnabled` if you need to hear what played, `artifactPlan.transcriptPlan.enabled` to read the conversation, and `artifactPlan.loggingEnabled` when you need to trace events such as tool calls. Later you can attach `artifactPlan.structuredOutputIds` to capture something specific, like whether Jordan reached intake. Choose what to keep based on what you need and what your callers have agreed to. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
+
+### Set a few boundaries for the call
+
+For the first browser call, you can leave most call settings alone. Revisit them when you know what should happen outside the happy path. Use `maxDurationSeconds` for a hard limit on call length. Plan a closing line for the normal end of intake, and add an [End Call tool](https://docs.vapi.ai/tools/hang-up) when the assistant needs to hang up itself. For outbound callbacks, check `voicemailDetection` and `voicemailMessage` so an answering machine gets the message you intend. If your flow asks callers to enter digits, look at `keypadInputPlan` and decide when the input is complete. Avenford’s starter keeps keypad input disabled. [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/create) · [Voicemail detection](https://docs.vapi.ai/calls/voicemail-detection)
 
 ### Create your first assistant
 
@@ -84,7 +152,11 @@ Let’s create the **Avenford FNOL assistant**. It handles the first notice of l
 
 <AssistantApply config="/resources/assistants/learning-track-simple.json" label="Avenford FNOL assistant" />
 
-Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashboard.vapi.ai/assistants), open **Avenford FNOL Assistant** in the same organization, and start a test call. Tell it you’re reporting a fictional car accident and answer a couple of questions. End the call when you’re ready to try the same exchange with different endpointing settings.
+Once the configuration is applied, open **Avenford FNOL Assistant** in the same organization in the [Vapi Dashboard](https://dashboard.vapi.ai/assistants). Select **Talk** and allow microphone access. You can make this first call in your browser without setting up a phone number.
+
+Play Jordan for a minute. Say you’re reporting a fictional car accident, answer a couple of questions, then correct one detail. Listen for whether the assistant asks one question at a time and uses what you already told it. When you hang up, open **Logs → Calls** and find the call. If audio and transcript are available, compare what you said with what the assistant heard. [Test an assistant](https://docs.vapi.ai/assistants/quickstart)
+
+You’ve just put the whole conversation together. If the assistant jumped in during a pause, you heard the next setting we’ll tune.
 
 ## Transcription and turn-taking
 
@@ -203,15 +275,69 @@ Picture the caller cutting in just after “I found your claim.” The model had
 
 ## Compliance and input safety
 
-Before Avenford starts recording, decide which calls you need to keep and how you’ll ask for consent. Vapi can ask for an explicit verbal response or play a notice that asks the caller to stay on the line. You can also screen transcripts with input filters. Your backend still verifies the caller’s identity and authorizes protected tool calls. [Recording consent](https://docs.vapi.ai/security-and-privacy/recording-consent-plan) · [Assistant input filters](https://docs.vapi.ai/api-reference/assistants/create) · [Tool trust boundaries](./03-tools.md#trust-boundaries-for-tool-inputs)
+Suppose Avenford needs a record that Jordan reached Claims Intake, but has no reason to keep the audio. Start by deciding what should be generated in `artifactPlan`, what consent you need, and where any retained data can go.
+
+| If you need to… | Start here |
+| --- | --- |
+| Turn off audio recording or omit the transcript | Set `artifactPlan.recordingEnabled` or `artifactPlan.transcriptPlan.enabled` to `false`. Review `loggingEnabled` separately. |
+| Ask before recording | Configure `compliancePlan.recordingConsentPlan`. You can ask for an explicit verbal response or play a notice that asks the caller to stay on the line. |
+| Limit what Vapi retains | Check whether Zero Data Retention (ZDR) is available for your organization. Vapi documents that ZDR excludes call recordings, transcripts, messages, summaries, and detailed pipeline logs from its stored data. The call record and limited operational metrics remain available. |
+| Handle regulated data | Review HIPAA or PCI requirements and eligible providers for the use case. Vapi documents that HIPAA mode and ZDR cannot be enabled together. |
+| Screen caller transcripts | Use `compliancePlan.securityFilterPlan` to configure filtering before transcript text reaches the model. Keep identity verification and tool authorization in your backend. |
+
+Here’s a fragment for turning off those call artifacts. Use it when you’ve decided the workflow can run without them. You’ll have less evidence for debugging, and you still need to decide what your own backend or storage retains.
+
+```json
+{
+  "artifactPlan": {
+    "recordingEnabled": false,
+    "transcriptPlan": { "enabled": false },
+    "loggingEnabled": false
+  }
+}
+```
+
+[Recording consent](https://docs.vapi.ai/security-and-privacy/recording-consent-plan) · [Log retention and compliance](https://docs.vapi.ai/observability/logs/overview) · [HIPAA](https://docs.vapi.ai/security-and-privacy/hipaa) · [PCI](https://docs.vapi.ai/security-and-privacy/pci) · [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/update)
 
 ## Webhook server and live call control
 
-Want Avenford’s server to hear how a call went? Use the assistant’s `server.url` and `serverMessages` to subscribe to a webhook such as `end-of-call-report`. A webhook can also ask for a decision during the call. When a transfer needs a destination, `transfer-destination-request` can ask your server which phone queue should take it. For events in a web app, use `clientMessages`. [Server events](https://docs.vapi.ai/server-url/events) · [Client events](https://docs.vapi.ai/api-reference/webhooks/client-message)
+When Jordan hangs up, Avenford’s backend can save the outcome or start follow-up work. Give Vapi an HTTPS endpoint through `server.url` and subscribe with `serverMessages`. Use a saved credential with `server.credentialId` and verify requests at the endpoint. If you set `serverMessages`, list every event you still need because your list replaces the defaults. [Server events](https://docs.vapi.ai/server-url/events) · [Server authentication](https://docs.vapi.ai/server-url/server-authentication)
+
+Start with `end-of-call-report` for after-call processing. Here’s the part of a report a claims app could use to match the call to its own record. Transcript and other artifact fields depend on the call and its configuration.
+
+```json
+{
+  "message": {
+    "type": "end-of-call-report",
+    "call": { "id": "YOUR_CALL_ID" },
+    "endedReason": "customer-ended-call",
+    "artifact": {
+      "transcript": "User: I’m calling about a motor claim."
+    }
+  }
+}
+```
+
+Use the call ID to save or update the same record if delivery repeats. Acknowledge the report promptly after accepting it, then do slower work outside the webhook request. Some events need an answer while the caller waits. For example, `assistant-request` needs a routing response, and a synchronous `tool-calls` message needs results. Decide which kind you’re receiving by checking `message.type`. [End-of-call report](https://docs.vapi.ai/server-url/end-of-call-report) · [Chapter 3: Tools](./03-tools.md)
 
 ### Live listening and call control
 
-Live call control goes the other way. For example, say the claims system returns a reference while Jordan is still on the line. Avenford’s backend could use the active call’s control URL to ask the assistant to say it. The listen URL is available separately for streaming live audio when configured. [Live call control](https://docs.vapi.ai/calls/call-features) · [Live listening](https://docs.vapi.ai/calls/call-listen)
+Now imagine Jordan asks whether the claims system has received the incident photos. An asynchronous Function tool can start the lookup while the assistant keeps talking. When Avenford’s backend finishes, it can send the answer to the active call’s `monitor.controlUrl`. The control URL can come from the tool event or from Get Call. Scope it to the correct call, check that the call is still in progress, and keep the URL private. If live control requires authentication, use the public key for the control command as documented. For listening to the audio stream, use the separate listen URL. [Live call control](https://docs.vapi.ai/calls/call-features) · [Live listening](https://docs.vapi.ai/calls/call-listen)
+
+Here’s an `add-message` command the backend could post after it confirms the upload. This lets the assistant use the result on its next turn without interrupting Jordan.
+
+```json
+{
+  "type": "add-message",
+  "message": {
+    "role": "system",
+    "content": "The claims service confirmed that the incident photos were received."
+  },
+  "triggerResponseEnabled": false
+}
+```
+
+Use `triggerResponseEnabled: true` when you want the assistant to respond right away. If you already know the exact words to play, use a `say` command. An asynchronous handler’s HTTP response still doesn’t become the original tool result. The control command is a separate step, so correlate the job and the callback to the same call. If Jordan has already hung up, finish the job in your backend and use your usual follow-up flow. [Add a message during a call](https://docs.vapi.ai/calls/call-features#add-a-message-to-the-conversation)
 
 ## Assistant hooks
 
@@ -231,13 +357,43 @@ Picture Jordan setting the phone down to look for paperwork. After 12 seconds of
 }
 ```
 
-For error recovery, a `call.ending` hook can filter on `call.endedReason` to run only on a pipeline error. Its ordered actions can play a brief message and then attempt a transfer to support. [Pipeline error hook example](https://docs.vapi.ai/assistants/assistant-hooks#example-combine-actions-on-pipeline-error)
+Suppose a pipeline error occurs while Jordan is still on the phone. Avenford can give those calls a route to the contact center. A `call.ending` hook checks the reason and attempts a transfer for matching failures. Here’s the shape with a placeholder destination.
+
+```json
+{
+  "hooks": [
+    {
+      "on": "call.ending",
+      "filters": [
+        {
+          "type": "oneOf",
+          "key": "call.endedReason",
+          "oneOf": ["pipeline-error"]
+        }
+      ],
+      "do": [
+        {
+          "type": "tool",
+          "tool": {
+            "type": "transferCall",
+            "destinations": [
+              { "type": "number", "number": "+12025550123" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+Use a destination you control and test it on the phone connection you’ll actually use. The hook can attempt recovery while the line is still available. Some failures happen before a call connects or after it can no longer be transferred. A matching hook also doesn’t establish that anyone answered the transfer. Check the call and provider logs so you know what Jordan experienced. [Pipeline error hook](https://docs.vapi.ai/assistants/assistant-hooks#example-transfer-on-pipeline-error) · [Transfer outcomes](https://docs.vapi.ai/tools/transfer-call)
 
 ## Versions and traffic splitting
 
-Publishing creates a numbered snapshot of the assistant configuration. With **Follow latest**, new calls use the current published version. With an explicit split, publishing another version leaves the split in place until it changes. Moving traffic back to the stable version rolls back routing. Restoring from version history creates a new version using the earlier configuration. [Version history](https://docs.vapi.ai/assistants/versioning/versioning-assistants#view-version-history) · [Traffic splitting](https://docs.vapi.ai/assistants/versioning/traffic-splitting)
+Say Avenford rewrites the opening question. First save and test the draft. Publishing gives you a numbered version you can call again. With **Follow latest**, new calls get the latest published version. Publish at **0%** when you want to test a candidate by version before sending it live traffic. Once a split is active, it keeps sending calls to the selected versions until you change the split. [Version history](https://docs.vapi.ai/assistants/versioning/versioning-assistants#view-version-history) · [Traffic splitting](https://docs.vapi.ai/assistants/versioning/traffic-splitting)
 
-Say you want to hear how a new greeting performs. You can send 10% of new calls to it and let the other 90% keep the greeting callers already hear.
+For a small rollout, give the new greeting 10% of new calls and keep the other 90% on the version you trust.
 
 ```mermaid
 flowchart TD
@@ -248,6 +404,20 @@ flowchart TD
   Split -->|90% of new calls| Stable[v3: stable greeting]
   Split -->|10% of new calls| Candidate[v4: candidate greeting]
 ```
+
+If you manage the rollout from your backend, send the full allocation to `POST /traffic-allocations`. Replace the ID and version labels with your own published versions. The shares must total 100%.
+
+```json
+{
+  "assistantId": "YOUR_ASSISTANT_ID",
+  "targets": [
+    { "assistantVersion": "v3", "percentage": 90 },
+    { "assistantVersion": "v4", "percentage": 10 }
+  ]
+}
+```
+
+Compare calls by version. For the new greeting, listen for a clearer opening and check whether more callers get to intake. If it performs worse, move new traffic back to the stable version. Calls already in progress keep their version. If you want to work from an older configuration again, restore it as a new version. [Traffic splitting API](https://docs.vapi.ai/assistants/versioning/traffic-splitting#splitting-via-the-api)
 
 ## Further documentation
 

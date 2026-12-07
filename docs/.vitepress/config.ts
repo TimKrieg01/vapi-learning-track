@@ -51,6 +51,11 @@ export default defineConfig({
           {
             text: '1. Platform core concepts and ontology',
             link: '/chapters/01-platform-core-concepts',
+            items: [
+              { text: 'The platform ontology', link: '/chapters/01-platform-core-concepts#the-platform-ontology' },
+              { text: 'What happens during a conversation', link: '/chapters/01-platform-core-concepts#what-happens-during-a-conversation' },
+              { text: 'Pick the next piece to build', link: '/chapters/01-platform-core-concepts#pick-the-next-piece-to-build' },
+            ],
           },
           {
             text: '2. Assistants',
@@ -59,6 +64,7 @@ export default defineConfig({
               { text: 'How voice assistants hold a conversation', link: '/chapters/02-assistants#how-voice-assistants-hold-a-conversation' },
               { text: 'Overview and ontology', link: '/chapters/02-assistants#assistant-overview-and-ontology' },
               { text: 'Core conversation configuration', link: '/chapters/02-assistants#core-conversation-configuration' },
+              { text: 'Create your first assistant', link: '/chapters/02-assistants#create-your-first-assistant' },
               { text: 'Transcription and turn-taking', link: '/chapters/02-assistants#transcription-and-turn-taking' },
               { text: 'Compliance and input safety', link: '/chapters/02-assistants#compliance-and-input-safety' },
               { text: 'Webhook server and live call control', link: '/chapters/02-assistants#webhook-server-and-live-call-control' },
@@ -98,10 +104,21 @@ export default defineConfig({
           {
             text: '5. Phone numbers and telephony',
             link: '/chapters/05-phone-numbers-and-telephony',
+            items: [
+              { text: 'Connect a number', link: '/chapters/05-phone-numbers-and-telephony#connect-a-number-to-the-assistant' },
+              { text: 'Choose who answers', link: '/chapters/05-phone-numbers-and-telephony#choose-who-answers-when-the-call-arrives' },
+              { text: 'Place an outbound call', link: '/chapters/05-phone-numbers-and-telephony#place-a-controlled-outbound-call' },
+            ],
           },
           {
             text: '6. Structured outputs, evaluation, and observability',
             link: '/chapters/06-structured-outputs-evaluation-and-observability',
+            items: [
+              { text: 'Capture an outcome', link: '/chapters/06-structured-outputs-evaluation-and-observability#capture-an-outcome-you-can-report' },
+              { text: 'Test the call', link: '/chapters/06-structured-outputs-evaluation-and-observability#test-one-decision-then-test-the-whole-call' },
+              { text: 'Watch what happens after launch', link: '/chapters/06-structured-outputs-evaluation-and-observability#watch-what-happens-after-launch' },
+              { text: 'Try the whole flow', link: '/chapters/06-structured-outputs-evaluation-and-observability#try-the-whole-flow' },
+            ],
           },
         ],
       },
