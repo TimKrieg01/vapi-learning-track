@@ -8,9 +8,11 @@ We are collaboratively developing a Vapi learning track for implementation partn
 
 Add subchapters where they help readers scan or jump through a chapter. Link the main subchapters in the sidebar to headings on the same page. Prefer fewer links and use at most 10 per chapter.
 
-## Writing examples
+## Writing voice and examples
 
-Before introducing a scenario, dialogue, diagram, or configuration as an example, use a short sentence to say what it illustrates. Give that context before the reader encounters the details. Frame invented dialogue, timings, and outcomes as illustrative possibilities.
+Write like a teammate walking a reader through their first build. Use plain language, short paragraphs, and concrete details the reader can picture or try. Keep API field names precise and explain what they change in the conversation.
+
+Ease into examples with a natural setup that fits the moment. “Imagine the assistant asks for a policy number” can set the scene by itself. When comparing two approaches, carry the same scene forward with a transition like “Now replay that call with a detector that can use context.” Vary the phrasing so each setup serves the story. A brief note is enough when a diagram simplifies timing or an outcome depends on the call.
 
 ## Vapi information sources
 

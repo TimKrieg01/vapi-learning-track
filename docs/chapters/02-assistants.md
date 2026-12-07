@@ -1,6 +1,6 @@
 # Chapter 2: Assistants
 
-This chapter uses a fictional insurance intake call to show how a voice assistant is configured. In the walkthrough, Avenford’s assistant greets Jordan and helps them start a claim. Its configuration determines what it says, how it listens, and what it can do during the call.
+Imagine Jordan calling Avenford to report a car accident. What should the assistant say first? How should it listen, and what can it do to help? In this walkthrough, you’ll build the assistant that takes that call.
 
 ## How voice assistants hold a conversation
 
@@ -37,7 +37,7 @@ The main conversation settings are the system prompt, model, transcriber, voice,
 
 ### First message and first-message mode
 
-`firstMessage` supplies the text for a fixed greeting. This example uses `firstMessageMode` to make the assistant speak that greeting when the conversation opens.
+Want the assistant to greet the caller as soon as the call connects? Put the greeting in `firstMessage` and set `firstMessageMode` to `assistant-speaks-first`.
 
 ```json
 {
@@ -52,7 +52,7 @@ The main conversation settings are the system prompt, model, transcriber, voice,
 
 ### Liquid variables
 
-Liquid fills the prompt or first message with values available for that call. For example, Avenford could use this greeting template to greet different callers by name with the same saved assistant.
+Suppose Avenford wants the same assistant to greet each caller by name. A Liquid template fills in the name from the values available on that call.
 
 ```liquid
 Hello, {{ firstName }}.
@@ -92,7 +92,7 @@ Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashb
 
 ### Turn-taking with a fixed silence timer
 
-This example shows how the same silence timer can work for a short reply and cut off a longer one. Imagine an assistant asking if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of either turn. The end-of-turn markers show when the transcript goes to the LLM. The times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
+Imagine an assistant asks, “Ready to continue?” The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of each turn and sends the transcript to the LLM. That works for “Okay.” What happens when the caller pauses to find the next few digits?
 
 ![Caller and assistant timeline. The fixed timer ends the policy number turn before the final two digits.](/diagrams/fixed-silence-endpointing.svg)
 
@@ -100,11 +100,11 @@ The pause after “one two” lasts longer than the timer. The LLM gets an incom
 
 ### Turn-taking that uses context
 
-This example replays the same exchange with endpointing that considers what the caller said. The caller uses the same words and pauses. The detector can recognize “Okay” as a complete reply and give the caller more time when the policy number sounds unfinished.
+Now replay that call with a detector that considers what the caller said. The words and pauses are the same. “Okay” sounds complete, so the assistant can move on quickly. “My policy number is A B one two…” sounds unfinished, so it gives the caller time to continue.
 
 ![Caller and assistant timeline. The detector waits through the pauses and the assistant reads back the complete policy number.](/diagrams/contextual-endpointing.svg)
 
-After “three four,” the assistant leaves room for more digits before responding. That small wait gives the caller time to finish the number in one turn.
+After “three four,” the assistant waits a little in case there are more digits. Then it can read back the whole number in one go.
 
 ### Configure turn-taking in Vapi
 
@@ -199,7 +199,7 @@ The stop speaking plan accepts two configurable arrays of strings. `interruption
 
 The top-level `modelOutputInMessagesEnabled` field controls how assistant turns are written into the history used by the model. In a cascaded pipeline, the default (`false`) uses a transcription of the assistant's spoken audio. With `true`, Vapi uses the model's generated text directly. Generated text preserves the exact wording and avoids speech recognition errors, while the audio transcript better reflects how much of a response was played before an interruption. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
-For example, the model generates “I found your claim. Your reference is CL-4821.” The caller interrupts after the first sentence. With the default, the next model turn can see from the assistant's transcribed message that the reference was still unsaid. With generated text in history, the full response can appear in the model's context even though playback stopped before the reference.
+Picture the caller cutting in just after “I found your claim.” The model had also written “Your reference is CL-4821.” With the default, the next turn sees what the caller actually heard. With generated text in the history, the next turn can see the full reply, including the reference that never played.
 
 ## Compliance and input safety
 
