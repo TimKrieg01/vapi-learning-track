@@ -8,6 +8,10 @@ We are collaboratively developing a Vapi learning track for implementation partn
 
 Add subchapters where they help readers scan or jump through a chapter. Link the main subchapters in the sidebar to headings on the same page. Prefer fewer links and use at most 10 per chapter.
 
+## Writing examples
+
+Before introducing a scenario, dialogue, diagram, or configuration as an example, use a short sentence to say what it illustrates. Give that context before the reader encounters the details. Frame invented dialogue, timings, and outcomes as illustrative possibilities.
+
 ## Vapi information sources
 
 - The `mcp__vapi_for_dev` server provides `ask_vapi_docs` for searching/reading Vapi documentation and `get_api_schema` for looking up public API schemas. It also exposes Vapi development operations such as assistants, calls, tools, phone numbers, and simulations.

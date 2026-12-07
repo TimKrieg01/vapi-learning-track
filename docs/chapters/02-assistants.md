@@ -1,6 +1,6 @@
 # Chapter 2: Assistants
 
-Avenford starts with one assistant that greets Jordan and explains how to file a claim. Its configuration determines what it says, how it listens, and what it can do during the call.
+This chapter uses a fictional insurance intake call to show how a voice assistant is configured. In the walkthrough, Avenford’s assistant greets Jordan and helps them start a claim. Its configuration determines what it says, how it listens, and what it can do during the call.
 
 ## How voice assistants hold a conversation
 
@@ -37,7 +37,7 @@ The main conversation settings are the system prompt, model, transcriber, voice,
 
 ### First message and first-message mode
 
-`firstMessage` supplies the text for a fixed greeting. In this assistant configuration fragment, `firstMessageMode` makes the assistant speak that greeting when the conversation opens.
+`firstMessage` supplies the text for a fixed greeting. This example uses `firstMessageMode` to make the assistant speak that greeting when the conversation opens.
 
 ```json
 {
@@ -52,7 +52,7 @@ The main conversation settings are the system prompt, model, transcriber, voice,
 
 ### Liquid variables
 
-Avenford can use the same saved assistant to greet different callers by name. Liquid fills the prompt or first message with values available for that call. Here is the greeting template:
+Liquid fills the prompt or first message with values available for that call. For example, Avenford could use this greeting template to greet different callers by name with the same saved assistant.
 
 ```liquid
 Hello, {{ firstName }}.
@@ -72,11 +72,11 @@ For inbound calls that use dynamic routing, the phone number's `assistant-reques
 
 ### Speech quality and resilience
 
-If background traffic makes Jordan hard to hear, denoising can help isolate the caller’s speech. If the primary transcriber or voice service fails, a fallback can keep the conversation going. For multilingual calls, choose fallbacks that cover the same languages. [Denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising) · [Transcriber fallback](https://docs.vapi.ai/customization/transcriber-fallback-plan) · [Voice fallback](https://docs.vapi.ai/voice-fallback-plan)
+Denoising can help isolate the caller’s speech. For example, if Jordan calls from a busy street, it can reduce the background traffic that makes their speech hard to hear. If the primary transcriber or voice service fails, a fallback can keep the conversation going. For multilingual calls, choose fallbacks that cover the same languages. [Denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising) · [Transcriber fallback](https://docs.vapi.ai/customization/transcriber-fallback-plan) · [Voice fallback](https://docs.vapi.ai/voice-fallback-plan)
 
 ### Artifact plan
 
-When Jordan hangs up, the artifact plan governs what Vapi retains or extracts. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract, such as whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
+The artifact plan governs what Vapi retains or extracts from a call. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract. For example, Avenford could record whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
 ### Create your first assistant
 
@@ -92,7 +92,7 @@ Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashb
 
 ### Turn-taking with a fixed silence timer
 
-The assistant asks if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of either turn. The end-of-turn markers show when the transcript goes to the LLM. The times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
+This example shows how the same silence timer can work for a short reply and cut off a longer one. Imagine an assistant asking if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of either turn. The end-of-turn markers show when the transcript goes to the LLM. The times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
 
 ![Caller and assistant timeline. The fixed timer ends the policy number turn before the final two digits.](/diagrams/fixed-silence-endpointing.svg)
 
@@ -100,7 +100,7 @@ The pause after “one two” lasts longer than the timer. The LLM gets an incom
 
 ### Turn-taking that uses context
 
-The caller uses the same words and pauses. A turn detector that considers what was said can recognize “Okay” as a complete reply and give the caller more time when the policy number sounds unfinished.
+This example replays the same exchange with endpointing that considers what the caller said. The caller uses the same words and pauses. The detector can recognize “Okay” as a complete reply and give the caller more time when the policy number sounds unfinished.
 
 ![Caller and assistant timeline. The detector waits through the pauses and the assistant reads back the complete policy number.](/diagrams/contextual-endpointing.svg)
 
@@ -211,7 +211,7 @@ A webhook is a message from Vapi to Avenford’s server. The assistant’s `serv
 
 ### Live listening and call control
 
-Live call control goes the other way. If the claims system returns a reference while Jordan is still on the line, Avenford’s backend can use the active call’s control URL to ask the assistant to say it. The listen URL is available separately for streaming live audio when configured. [Live call control](https://docs.vapi.ai/calls/call-features) · [Live listening](https://docs.vapi.ai/calls/call-listen)
+Live call control goes the other way. For example, say the claims system returns a reference while Jordan is still on the line. Avenford’s backend could use the active call’s control URL to ask the assistant to say it. The listen URL is available separately for streaming live audio when configured. [Live call control](https://docs.vapi.ai/calls/call-features) · [Live listening](https://docs.vapi.ai/calls/call-listen)
 
 ## Assistant hooks
 
@@ -235,7 +235,9 @@ For error recovery, a `call.ending` hook can filter on `call.endedReason` to run
 
 ## Versions and traffic splitting
 
-Publishing creates a numbered snapshot of the assistant configuration. Avenford can publish a candidate greeting and use traffic splitting to send some new calls to it while most keep using the stable version. With **Follow latest**, new calls use the current published version. With an explicit split, publishing another version leaves the split in place until it changes. Moving traffic back to the stable version rolls back routing. Restoring from version history creates a new version using the earlier configuration. [Version history](https://docs.vapi.ai/assistants/versioning/versioning-assistants#view-version-history) · [Traffic splitting](https://docs.vapi.ai/assistants/versioning/traffic-splitting)
+Publishing creates a numbered snapshot of the assistant configuration. With **Follow latest**, new calls use the current published version. With an explicit split, publishing another version leaves the split in place until it changes. Moving traffic back to the stable version rolls back routing. Restoring from version history creates a new version using the earlier configuration. [Version history](https://docs.vapi.ai/assistants/versioning/versioning-assistants#view-version-history) · [Traffic splitting](https://docs.vapi.ai/assistants/versioning/traffic-splitting)
+
+The diagram shows an example of a gradual rollout. Avenford could send 10% of new calls to a candidate greeting while the remaining calls keep using the stable version.
 
 ```mermaid
 flowchart TD
