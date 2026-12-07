@@ -1,6 +1,6 @@
 # Chapter 6: Structured outputs, evaluation, and observability
 
-After Jordan’s call, Avenford wants to know whether claim intake was reached and whether it succeeded. A structured output can capture the outcome for reporting. During development, an Eval can check the decision to call the verification tool at a specific point, while a Simulation can check whether a whole conversation reaches the expected outcome. [Structured outputs](https://docs.vapi.ai/assistants/structured-outputs) · [Testing voice agents](https://docs.vapi.ai/test/voice-testing)
+Jordan hangs up. Did the call reach claim intake? Did the intake succeed? A structured output can turn those answers into fields Avenford can report on. When you’re developing the assistant, use an Eval to check a decision such as when it calls the verification tool. Use a Simulation to see whether a whole conversation reaches the outcome you expected. [Structured outputs](https://docs.vapi.ai/assistants/structured-outputs) · [Testing voice agents](https://docs.vapi.ai/test/voice-testing)
 
 ## Check your understanding
 

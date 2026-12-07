@@ -22,18 +22,18 @@ A **speech-to-speech** model takes audio in and generates audio directly. In Vap
 
 ## Assistant overview and ontology
 
-An assistant is the configuration Vapi uses to run a conversation. It defines the assistant’s instructions and model, how speech is handled, and which tools it can use. A tool lets the assistant take an action, such as looking up a policy or transferring the call.
+Think of an assistant as the set of decisions you make about a call. You give it instructions, choose a model and a voice, and decide how it listens. When it needs to do something outside the conversation, like look up a policy or transfer a call, you give it a tool.
 
 ## Core conversation configuration
 
-The main conversation settings are the system prompt, model, transcriber, voice, tools, first message, and first-message mode. The JSON snippets show the relevant parts of the assistant configuration. Each linked reference covers the available fields and values.
+Let’s look at the settings you’ll reach for first. The JSON snippets zoom in on the fields we’re using so you can see exactly what each change does.
 
-- **System prompt:** Describes the assistant's role, goals, boundaries, and how it should use its tools. It guides the language model throughout the conversation; it is not the spoken greeting.
-- **Model (LLM):** Interprets the conversation, follows the prompt, and decides what to say or whether to invoke a tool. Provider and model choice affect capability, response style, latency, and cost.
-- **Transcriber:** Converts caller audio into text for a cascaded voice pipeline. A provider may expose additional controls for language, vocabulary, formatting, and end-of-turn detection.
-- **Voice:** Speaks the assistant's response. Voice providers offer different voices and synthesis controls; availability and supported settings vary by provider.
+- **System prompt** gives the model its job, boundaries, and instructions for using tools. Write it for the model. Put the words the caller should hear first in `firstMessage`.
+- **Model (LLM)** uses the prompt and the conversation to decide what to say or which tool to call. The model you choose affects what it can do, how it responds, how fast it is, and what it costs.
+- **Transcriber** turns the caller’s audio into text in a cascaded pipeline. Depending on the provider, you can tune language, vocabulary, formatting, and end-of-turn detection.
+- **Voice** gives the reply its sound. Try a few voices and check which synthesis settings your provider supports.
 - **Tools** let the assistant take actions or retrieve information. The LLM uses each tool's name and description to decide when to call it. Define a tool inline in `model.tools` or attach a saved, reusable tool by ID in `model.toolIds`. For a saved tool, the assistant can follow **Latest** or pin a specific published version. [Chapter 3: Tools](./03-tools.md#tool-versioning)
-- **First message and first-message mode:** The first message is the assistant's opening. The mode controls whether the assistant says it first or waits for the caller to speak. This changes the opening turn, not the content of the system prompt.
+- **First message and first-message mode** let you choose who goes first and what the assistant says if it opens the call.
 
 ### First message and first-message mode
 
@@ -46,9 +46,9 @@ Want the assistant to greet the caller as soon as the call connects? Put the gre
 }
 ```
 
-`assistant-waits-for-user` gives the caller the first turn. `assistant-speaks-first-with-model-generated-message` gives the assistant the first turn and generates the opening from the conversation context. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+If you’d rather hear the caller first, use `assistant-waits-for-user`. To have the assistant open the call with a line it generates from the context, use `assistant-speaks-first-with-model-generated-message`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
-`firstMessageInterruptionsEnabled` controls whether the caller can interrupt the assistant's opening message. Later turns use the stop speaking plan. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+Want to let someone cut in during the greeting? Set `firstMessageInterruptionsEnabled`. For the turns after that, use `stopSpeakingPlan`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
 ### Liquid variables
 
@@ -58,7 +58,7 @@ Suppose Avenford wants the same assistant to greet each caller by name. A Liquid
 Hello, {{ firstName }}.
 ```
 
-A call creation request for a saved assistant supplies custom values through `assistantOverrides.variableValues` before the first turn. With the following request fragment, Vapi renders the greeting as “Hello, Jordan.”
+To make that greeting say “Hello, Jordan,” pass Jordan’s name in `assistantOverrides.variableValues` when you start the call with the saved assistant.
 
 ```json
 {
@@ -68,7 +68,7 @@ A call creation request for a saved assistant supplies custom values through `as
 }
 ```
 
-For inbound calls that use dynamic routing, the phone number's `assistant-request` webhook lets the server look up the caller and return an assistant selection together with `assistantOverrides.variableValues`. [Dynamic variables](https://docs.vapi.ai/assistants/dynamic-variables#using-dynamic-variables-in-a-phone-call) · [Chapter 5: Phone numbers and telephony](./05-phone-numbers-and-telephony.md)
+If Jordan calls in and your server chooses who answers, the same variables can come back in the `assistant-request` response alongside the assistant selection. [Dynamic variables](https://docs.vapi.ai/assistants/dynamic-variables#using-dynamic-variables-in-a-phone-call) · [Chapter 5: Phone numbers and telephony](./05-phone-numbers-and-telephony.md)
 
 ### Speech quality and resilience
 
@@ -76,7 +76,7 @@ Denoising can help isolate the caller’s speech. For example, if Jordan calls f
 
 ### Artifact plan
 
-The artifact plan governs what Vapi retains or extracts from a call. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract. For example, Avenford could record whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
+After a call, what will you want to go back and check? A recording lets you hear what played. A transcript lets you read the exchange, and logs let you trace events such as tool calls. Use the artifact plan to choose what Vapi retains or extracts. For Avenford, a structured output could tell you whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
 ### Create your first assistant
 
@@ -108,18 +108,18 @@ After “three four,” the assistant waits a little in case there are more digi
 
 ### Configure turn-taking in Vapi
 
-Configure turn-taking with `startSpeakingPlan`. There are four ways to choose what ends a turn.
+You’ve seen how the same pause can mean two different things. In Vapi, you can tune how your assistant handles it with `startSpeakingPlan`. You have four ways to choose what decides when the caller’s turn ends.
 
-- **Vapi** (`smartEndpointingPlan.provider: "vapi"`) selects transcript heuristics even when the transcriber has its own end-of-turn detector. If you omit the transcription plan, Vapi uses its default timers.
+- **Vapi** (`smartEndpointingPlan.provider: "vapi"`) uses rules based on the transcript, even if your transcriber can detect turns itself. Leave out `transcriptionEndpointingPlan` to use the default timers.
 - **LiveKit** (`smartEndpointingPlan.provider: "livekit"`) uses a turn detector for English conversations.
 - **Custom endpointing** (`smartEndpointingPlan.provider: "custom-endpointing-model"`) lets your server return its own wait time.
-- **Off** leaves `smartEndpointingPlan` out of the config. Vapi’s documented decision order gives a transcriber with built-in end-of-turn detection, such as Deepgram Flux, priority even if you provide a `transcriptionEndpointingPlan`. Without a built-in end-of-turn signal, Vapi can use the transcript heuristics.
+- **Off** means leaving out `smartEndpointingPlan`. If your transcriber has built-in turn detection, like Deepgram Flux, Vapi uses it first even when you’ve supplied `transcriptionEndpointingPlan`. Without a built-in signal, Vapi can use the transcript timers.
 
-VAD detects speech activity in the pipeline. The fixed silence timer in the diagram is a simplified example of what you could build from that signal. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+The half-second silence timer from the diagram is one way to build on VAD, which detects speech activity. The Vapi option in this list starts with the transcript rules you’ll try next. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
 ### 1. Hear the Vapi baseline
 
-The starter selects Vapi and uses the default timers shown below. Vapi checks the latest transcript in this order and uses the first matching timer. Set `transcriptionEndpointingPlan` to tune those timers for your calls.
+Start with the assistant you just built. It uses Vapi’s default timers. Read the table from top to bottom. Vapi uses the first rule that matches the latest transcript. You can change those waits in `transcriptionEndpointingPlan`.
 
 | What Vapi sees | Setting | Default wait |
 | --- | --- | ---: |
@@ -133,7 +133,7 @@ Start another test call in the Dashboard. Say **“My policy number is A B one t
 
 #### Tune one timer and check the call logs
 
-Apply the 500 ms punctuation wait to the same assistant. The configuration keeps the Vapi provider and changes only `onPunctuationSeconds`, so you can compare the calls with one timing change.
+What changes if you give a punctuated reply half a second instead of a tenth? Apply the 500 ms wait below to find out. You’ll keep the Vapi provider and change just `onPunctuationSeconds`.
 
 <AssistantApply config="/resources/assistants/learning-track-vapi-punctuation.json" label="Vapi endpointing with a 500 ms punctuation wait" :requires-starter="true" />
 
@@ -150,13 +150,13 @@ Apply the 500 ms punctuation wait to the same assistant. The configuration keeps
 }
 ```
 
-After applying, make a fresh test call. Say a short sentence such as “I’m ready.” Open that call under **Logs → Calls**. If detailed pipeline logs are available, compare the timestamp of the last relevant transcript update with the start of the model turn. When the punctuation rule wins, look for roughly **500 ms** before the turn starts. The audible reply comes later because the model and voice still have work to do. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+Make a fresh test call and say something short, like “I’m ready.” Then open the call under **Logs → Calls**. If you have detailed pipeline logs, look at the last relevant transcript update and when the model turn began. When the punctuation rule wins, look for roughly **500 ms** between them. The reply you hear comes later, once the model and voice have done their work. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
 To give callers more time between digits, increase `onNumberSeconds`. To respond sooner to speech that comes through without punctuation, lower `onNoPunctuationSeconds`. Try one change at a time. The next Apply button restores the default Vapi timers as it switches to LiveKit.
 
 ### 2. Try LiveKit and adjust the wait
 
-End the call and apply LiveKit to the same assistant. LiveKit uses conversational context to estimate whether the caller has finished. Its `waitFunction` converts that estimate into a wait in milliseconds. Use English for this comparison because Vapi’s LiveKit endpointing supports English conversations. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
+Let’s see what changes when the detector can consider the conversation. End the call and apply LiveKit to the same assistant. Its `waitFunction` turns the detector’s estimate into a wait in milliseconds. Use English for this comparison, since that’s what Vapi’s LiveKit endpointing supports. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
 
 <AssistantApply config="/resources/assistants/learning-track-livekit.json" label="LiveKit smart endpointing" :requires-starter="true" />
 
@@ -166,7 +166,7 @@ Now add `300 +` in front of the current `startSpeakingPlan.smartEndpointingPlan.
 
 ### 3. Let Deepgram Flux detect the end of the turn
 
-End the call and apply Deepgram Flux endpointing. This configuration turns off the separate smart endpointing plan so Flux can use its built-in end-of-turn detection. Flux considers the audio and what was said together. Its `eotThreshold` controls how confident it must be to end a turn, and `eotTimeoutMs` caps how long it can wait. [Deepgram Flux configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#deepgram-flux-configuration)
+For the last call, let the transcriber make the decision. End the call and apply Deepgram Flux endpointing. This turns off the separate smart endpointing plan so Flux can listen for the end of the turn using both the audio and what was said. The `eotThreshold` controls how confident Flux needs to be, and `eotTimeoutMs` caps how long it can wait. [Deepgram Flux configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#deepgram-flux-configuration)
 
 <AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Deepgram Flux endpointing" :requires-starter="true" />
 
@@ -174,15 +174,15 @@ Go back to the Dashboard and start a new test call. Repeat the policy number and
 
 ### 4. Use your own endpointing server
 
-If your workflow needs its own turn-taking logic, Vapi can send the current transcript to a custom endpointing server. The server returns `timeoutSeconds`, which tells Vapi how long to wait before treating the turn as complete. For example, the server could allow a longer pause while it sees an incomplete policy number. [Custom endpointing model configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#custom-endpointing-model-configuration)
+Suppose Avenford needs a longer pause whenever a policy number is still incomplete. You can give that decision to your own endpointing server. Vapi sends it the current transcript, and your server returns `timeoutSeconds` to tell Vapi how long to wait before treating the turn as complete. [Custom endpointing model configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#custom-endpointing-model-configuration)
 
 ### Interruption detection
 
-The **Stop Speaking Plan** (`stopSpeakingPlan`) decides when the assistant yields while it’s speaking. Set `numWords` to require recognized words, or set it to `0` to use voice activity and set the speech duration threshold with `voiceSeconds`. Once an interruption qualifies, Vapi clears the speech pipeline. `backoffSeconds` holds assistant audio for a moment so the caller can continue. The `user-interrupted` event can identify the interrupted LLM turn. Vapi’s public docs leave cancellation of the upstream model request unspecified. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
+So far you’ve been deciding when the assistant should start speaking. What if the caller needs to jump in once it’s talking? Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while the caller continues. The `user-interrupted` event can identify the interrupted LLM turn. Vapi’s public docs leave cancellation of the upstream model request unspecified. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
 
 A caller can also resume **before the assistant starts speaking**. Deepgram Flux has an optional early-generation flow where `EagerEndOfTurn` lets an integration start preparing a reply and `TurnResumed` signals that it should discard the draft and keep listening. That behavior depends on how the integration handles the events. [Deepgram’s eager end-of-turn guide](https://developers.deepgram.com/docs/flux/voice-agent-eager-eot)
 
-The stop speaking plan accepts two configurable arrays of strings. `interruptionPhrases` lists words or phrases that make the assistant stop immediately. `acknowledgementPhrases` lists words or phrases the caller can say while the assistant continues speaking. Each assistant can define its own entries, including multiword phrases and expressions callers use in the conversation's language. “Hold on” and “uh-huh” are example entries. The sample also uses a two-word threshold for other speech and a one-second backoff after an interruption. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation)
+Think about how you’d react to “Hold on” versus a quick “uh-huh.” Put phrases that should interrupt in `interruptionPhrases`, and phrases the caller can say without stopping the assistant in `acknowledgementPhrases`. You can use words or multiword phrases in the language of the call. The setup below also waits for two recognized words for other speech and gives the caller a one-second backoff. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation)
 
 ```json
 {
@@ -197,17 +197,17 @@ The stop speaking plan accepts two configurable arrays of strings. `interruption
 
 ### Assistant speech in conversation history
 
-The top-level `modelOutputInMessagesEnabled` field controls how assistant turns are written into the history used by the model. In a cascaded pipeline, the default (`false`) uses a transcription of the assistant's spoken audio. With `true`, Vapi uses the model's generated text directly. Generated text preserves the exact wording and avoids speech recognition errors, while the audio transcript better reflects how much of a response was played before an interruption. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+When the next model turn looks back, what version of the assistant’s reply should it see? By default, `modelOutputInMessagesEnabled` is `false`, so the cascaded pipeline uses a transcript of the assistant’s audio. Set it to `true` for the text the model generated. That keeps the exact wording and avoids speech recognition errors. The audio transcript is closer to what actually played if the caller cut in. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
 Picture the caller cutting in just after “I found your claim.” The model had also written “Your reference is CL-4821.” With the default, the next turn sees what the caller actually heard. With generated text in the history, the next turn can see the full reply, including the reference that never played.
 
 ## Compliance and input safety
 
-Decide which calls Avenford should record and how to ask for consent. Vapi’s recording consent plan supports an explicit verbal response or a stay-on-the-line notice. Input filters can screen transcripts, while the backend still performs identity verification and authorization for protected tools. [Recording consent](https://docs.vapi.ai/security-and-privacy/recording-consent-plan) · [Assistant input filters](https://docs.vapi.ai/api-reference/assistants/create) · [Tool trust boundaries](./03-tools.md#trust-boundaries-for-tool-inputs)
+Before Avenford starts recording, decide which calls you need to keep and how you’ll ask for consent. Vapi can ask for an explicit verbal response or play a notice that asks the caller to stay on the line. You can also screen transcripts with input filters. Your backend still verifies the caller’s identity and authorizes protected tool calls. [Recording consent](https://docs.vapi.ai/security-and-privacy/recording-consent-plan) · [Assistant input filters](https://docs.vapi.ai/api-reference/assistants/create) · [Tool trust boundaries](./03-tools.md#trust-boundaries-for-tool-inputs)
 
 ## Webhook server and live call control
 
-A webhook is a message from Vapi to Avenford’s server. The assistant’s `server.url` and `serverMessages` can subscribe to events such as `end-of-call-report` for reporting. Some webhooks ask for an immediate decision. A `transfer-destination-request`, for example, can ask the backend which phone queue should take the call. Web applications can subscribe to client events through `clientMessages`. [Server events](https://docs.vapi.ai/server-url/events) · [Client events](https://docs.vapi.ai/api-reference/webhooks/client-message)
+Want Avenford’s server to hear how a call went? Use the assistant’s `server.url` and `serverMessages` to subscribe to a webhook such as `end-of-call-report`. A webhook can also ask for a decision during the call. When a transfer needs a destination, `transfer-destination-request` can ask your server which phone queue should take it. For events in a web app, use `clientMessages`. [Server events](https://docs.vapi.ai/server-url/events) · [Client events](https://docs.vapi.ai/api-reference/webhooks/client-message)
 
 ### Live listening and call control
 
@@ -215,9 +215,9 @@ Live call control goes the other way. For example, say the claims system returns
 
 ## Assistant hooks
 
-Assistant hooks define an event, optional conditions, and actions to take during a call. Actions can include speaking a message or running a tool. This makes hooks useful for event-driven behavior that should happen predictably, without asking the language model to decide whether to do it.
+Sometimes you know exactly what should happen when an event occurs. Give the assistant a hook with an event, any conditions you need, and the actions to run. You can have it speak a message or run a tool without waiting for the model to make that decision.
 
-Idle messages use the `customer.speech.timeout` hook. Its options control the silence timeout and maximum number of prompts, and its actions control what the assistant says. For example, Avenford can give Jordan more time to find the paperwork with a prompt after 12 seconds of silence, up to twice per call. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
+Picture Jordan setting the phone down to look for paperwork. After 12 seconds of silence, Avenford could ask if they’re still there and do that up to twice. Use `customer.speech.timeout` to choose when to prompt, how often, and what to say. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
 
 ```json
 {
@@ -237,7 +237,7 @@ For error recovery, a `call.ending` hook can filter on `call.endedReason` to run
 
 Publishing creates a numbered snapshot of the assistant configuration. With **Follow latest**, new calls use the current published version. With an explicit split, publishing another version leaves the split in place until it changes. Moving traffic back to the stable version rolls back routing. Restoring from version history creates a new version using the earlier configuration. [Version history](https://docs.vapi.ai/assistants/versioning/versioning-assistants#view-version-history) · [Traffic splitting](https://docs.vapi.ai/assistants/versioning/traffic-splitting)
 
-The diagram shows an example of a gradual rollout. Avenford could send 10% of new calls to a candidate greeting while the remaining calls keep using the stable version.
+Say you want to hear how a new greeting performs. You can send 10% of new calls to it and let the other 90% keep the greeting callers already hear.
 
 ```mermaid
 flowchart TD

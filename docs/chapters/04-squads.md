@@ -1,10 +1,10 @@
 # Chapter 4: Squads and handoffs
 
-A **squad** is a named or inline configuration that groups one or more assistants for a call. The first member starts the call. A **handoff** changes which assistant handles the live conversation. A standalone assistant can use a handoff tool to reach another saved assistant by ID without starting the call as a squad.
+Jordan has made it through verification. Who should handle the claim from here? A **handoff** lets one assistant pass the live conversation to another. You can give a standalone assistant a handoff tool that reaches a saved assistant by ID, or group the assistants in a **squad** with a roster and a clear starting point. The first member takes the call.
 
-Jordan’s call used one Avenford assistant in the Tools chapter. With a squad, Identification can verify Jordan, then hand the call to Claims Intake to collect the accident details or to the Policy Advisor for coverage questions. Claims Intake can reuse the protected tool and verification state introduced in Chapter 3.
+Let’s build on the Avenford call from Chapter 3. Identification can verify Jordan, then hand over to Claims Intake for the accident details or Policy Advisor for a coverage question. Claims Intake can reuse the protected tool and verification state you already set up.
 
-Use a squad when you want an explicit roster and entry point, plus shared or member-specific settings for that configuration. The roster shows which assistants belong together. The handoff tools define the routes they can take. [Squads overview](https://docs.vapi.ai/squads) · [Handoff tool](https://docs.vapi.ai/squads/handoff)
+Use a squad when you want to see who belongs in the conversation together and set options for one member or the whole group. The roster defines membership. The handoff tools define where each assistant can send the caller. [Squads overview](https://docs.vapi.ai/squads) · [Handoff tool](https://docs.vapi.ai/squads/handoff)
 
 ## Build a squad
 
@@ -13,7 +13,7 @@ Use a squad when you want an explicit roster and entry point, plus shared or mem
 3. Give the entry assistant a handoff tool and tell it in its prompt when to call the tool. Use the destination member's exact name for a route inside the squad.
 4. Save the squad with the [Create Squad API](https://docs.vapi.ai/api-reference/squads/create) and start a call with its `squadId`. For a one-off call, pass the definition inline as `squad`. [Create Call API](https://docs.vapi.ai/api-reference/calls/create)
 
-This Create Squad request uses two saved assistants. Replace the example IDs and use the exact saved name of the intake assistant. The identification assistant gets the route through its member override, and both members get the same voice through the squad's shared override.
+Start with two saved assistants. The request below gives Identification a route to Claims Intake and gives both assistants the same voice. Swap in your assistant IDs and use the exact saved name of the intake assistant.
 
 ```json
 {
@@ -62,13 +62,13 @@ The destination description guides the model's routing decision. Add the [reject
 | Every member in this squad | `membersOverrides` | Give all members the same voice and shared persona variables. |
 | Every member for one call | `squadOverrides` on the call request or `assistant-request` response | Set caller-specific variables for the whole call. |
 
-For conflicting fields, call-level `squadOverrides` wins over `membersOverrides`, which wins over member `assistantOverrides`. The higher scope replaces the entire conflicting field. The exceptions are `variableValues`, which merge by key, and `tools:append`, which accumulates across scopes.
+If two scopes set the same field, start with the one closest to the call. Call-level `squadOverrides` wins over `membersOverrides`, which wins over the member’s `assistantOverrides`. The higher scope replaces the whole field. Two exceptions matter here. `variableValues` merge by key, and `tools:append` adds tools across scopes.
 
-For a single customer-facing persona, share the voice and a variable such as `personaName` in `membersOverrides.variableValues`. Refer to that variable in each member's prompt so specialists can keep their own instructions while speaking as the same persona. A shared `model` override can standardize model settings, but it also supersedes any member-level `model` override, including a member-level system prompt. [Assistant override rules](https://docs.vapi.ai/assistants/assistant-overrides#override-squad-members)
+Want Jordan to hear one persona across the call? Share a voice and a variable like `personaName` in `membersOverrides.variableValues`. Refer to that variable in each prompt, and let each specialist keep its own instructions. A shared `model` override can standardize model settings, but it will also replace a member-level `model` override, including its system prompt. [Assistant override rules](https://docs.vapi.ai/assistants/assistant-overrides#override-squad-members)
 
 ## Configure handoff tools
 
-Attach a tool where the route should be available.
+Where should the assistant be able to take this route? Put the tool at the scope that matches the answer.
 
 | Where the route belongs | Configuration |
 | --- | --- |
@@ -84,7 +84,7 @@ Use `tools:append` for inline tools or `model.toolIds` for saved tools in an ove
 
 ### Choose what context to pass
 
-Set `contextEngineeringPlan` on each handoff destination to control which earlier messages the receiving assistant's model sees. Choose it per route, including for handoffs outside a squad.
+Once Claims Intake takes over, what does it need to know about the call so far? Use `contextEngineeringPlan` on each destination to choose which earlier messages the receiving model sees. You can make that decision separately for each route, including handoffs outside a squad.
 
 | Option | When to use it |
 | --- | --- |
@@ -94,13 +94,13 @@ Set `contextEngineeringPlan` on each handoff destination to control which earlie
 | `previousAssistantMessages` | Pass messages from before the outgoing assistant took over. This can help on a return to a router when it only needs the earlier dialogue. |
 | `none` | Start the receiving assistant with no earlier messages when it can work from its own prompt and any call variables it needs. |
 
-Start with `lastNMessages` and `maxMessages: 10` on a sequential route where the next stage needs only recent dialogue. For example, Claims Intake can often start from the caller's latest description once Identification has verified them. A smaller window can reduce input tokens, cost, and latency and keep the model focused on relevant details. Use a larger window or a different option when tests show the destination needs older details or tool results. [Context engineering options](https://docs.vapi.ai/squads/handoff/context-and-variables#context-engineering)
+Try `lastNMessages` with `maxMessages: 10` if the next assistant needs a short lead-in. Once Identification verifies Jordan, Claims Intake might only need the latest description of the accident. A smaller window can reduce tokens, cost, and latency. If your test call shows the next assistant needs an older detail or tool result, give it more context. [Context engineering options](https://docs.vapi.ai/squads/handoff/context-and-variables#context-engineering)
 
-The live context window and the post-call record are configured separately. You can pass just 10 messages at every handoff and still retain the full cross-assistant history for the transcript and analysis with `artifactPlan.fullMessageHistoryEnabled: true`. Set it on the assistant's artifact plan or through a squad member or shared squad override. Keep `artifactPlan.transcriptPlan.enabled` on for stages you want transcribed. [Call artifacts across handoffs](https://docs.vapi.ai/assistants/call-recording#squad-and-transfer-behavior)
+You can pass just 10 messages at a handoff and still keep the full cross-assistant history for the transcript and analysis. Set `artifactPlan.fullMessageHistoryEnabled: true` on the assistant, the squad member, or the shared squad override. Keep `artifactPlan.transcriptPlan.enabled` on for any stage you want in the transcript. [Call artifacts across handoffs](https://docs.vapi.ai/assistants/call-recording#squad-and-transfer-behavior)
 
 ### Silent handoffs
 
-A silent handoff lets the next assistant carry on without announcing the switch or replaying a standalone greeting.
+A handoff can feel like one conversation. When Identification finishes, Claims Intake can pick up with a question about the accident without announcing the switch or replaying a standalone greeting.
 
 1. In the source assistant's prompt, tell it to call the handoff tool without a spoken announcement. Set the tool's `request-start` message to `"content": ""` to suppress the default filler. Leave out `bot_say` and any spoken `request-complete` announcement. [Handoff messages](https://docs.vapi.ai/squads/handoff/messages-and-rejection#tool-messages) · [Dynamic tool messages](https://docs.vapi.ai/tools/dynamic-tool-messages)
 2. In the receiving member's `assistantOverrides`, set `firstMessageMode` to `assistant-speaks-first-with-model-generated-message`, as shown above. A member can keep its fixed greeting for standalone calls and generate a contextual first line when reached in the squad. [First message modes](https://docs.vapi.ai/api-reference/assistants/create#request.body.firstMessageMode)
@@ -110,11 +110,11 @@ If callers should hear separate personas, use a short announcement at the handof
 
 ## Squad architecture patterns
 
-These four patterns describe which handoff routes you give each assistant. In every pattern, decide whether the caller should hear one persona or several. This matters especially in orchestrator and network designs, where the caller may move several times or revisit the same assistant.
+Start with the route you’d expect Jordan to take. Can the call always move forward, or might Jordan change topics and come back to a specialist? The four patterns below help you draw those routes. Decide along the way whether the caller should hear one persona or several, especially if they might come back to the same assistant.
 
 ### Sequential
 
-Use a forward-only chain when the business process has a fixed order. The identification assistant verifies the caller, Claims Intake collects the details, and Closing confirms the next steps. Each assistant can hand off only to the next stage.
+If every claim should follow the same steps, use a forward-only chain. Identification verifies the caller, Claims Intake collects the details, and Closing explains what happens next. Give each assistant a route to the next stage.
 
 ```mermaid
 flowchart LR
@@ -123,7 +123,7 @@ flowchart LR
 
 ### Tree
 
-Use a tree when the initial intent determines a branch. A routing assistant sends a caller who wants to file a claim to Claims Intake, or someone asking about existing coverage to Policy Advisor. Each branch owns the rest of that path, and the routes point away from the entry assistant.
+Suppose Jordan might be calling about a new claim or an existing policy. A router can send claim calls to Claims Intake and coverage questions to Policy Advisor. Each branch owns the rest of that path, and the routes point away from the router.
 
 ```mermaid
 flowchart LR
@@ -133,7 +133,7 @@ flowchart LR
 
 ### Orchestrator
 
-Use a central routing assistant when callers may need several specialists in one call. The orchestrator routes to Claims Intake, Policy Changes, or FAQs. Each specialist hands back to the orchestrator when it finishes or when the caller changes topics. All cross-specialist routing goes through the orchestrator. With one persona, keep these returns silent and prompt the orchestrator to resume from the conversation instead of repeating its opening question.
+What if Jordan wants to file a claim and then change the policy? Let a central assistant route to Claims Intake, Policy Changes, or FAQs. Each specialist hands back to the router when it finishes or when the topic changes. Keep those returns silent if you use one persona, and ask the router to pick up from the conversation without repeating its opening question.
 
 ```mermaid
 flowchart LR
@@ -144,7 +144,7 @@ flowchart LR
 
 ### Network
 
-Use direct routes when the specialists can decide where the caller needs to go next. Claims Intake, Policy Changes, and FAQs can each hand off directly to either of the others. Give every route a specific trigger and prompt each assistant to handle requests within its own scope before handing off so overlapping intents don't send callers in circles.
+If the specialists can tell where Jordan needs to go next, let them hand off directly. Claims Intake, Policy Changes, and FAQs can each reach the others. Give every route a specific trigger, and prompt each assistant to handle requests it owns before handing off so the caller doesn’t get sent in circles.
 
 ```mermaid
 flowchart LR
@@ -157,7 +157,7 @@ flowchart LR
 
 Reuse the [caller verification example from Chapter 3](./03-tools#tool-rejection-plan) in the sequential flow. Identification calls the verification status tool, and the backend checks the outcome for the current call. A response alias sets `callerVerification` to `verified` only after a successful check. The variable is available to Claims Intake after the handoff even if that assistant receives only recent messages. Reserve it for the verification tool. [Handoff context and variables](https://docs.vapi.ai/squads/handoff/context-and-variables)
 
-Add this fragment to the identification member's `handoff_to_claims_intake` tool. If the model tries to hand off early, Vapi rejects the attempt while the verification marker is missing or has any value other than `verified`. The call stays with Identification.
+Now try to send Jordan to Claims Intake before verification finishes. With this fragment on Identification’s `handoff_to_claims_intake` tool, Vapi rejects the attempt whenever the marker is missing or differs from `verified`. The call stays with Identification.
 
 ```json
 {
@@ -174,13 +174,13 @@ Add this fragment to the identification member's `handoff_to_claims_intake` tool
 
 The backend still authorizes each protected request against the verified identity for the call. For a handoff that itself must be authorized server-side, use a dynamic destination and have the webhook return the destination only after checking the backend's verification state. [Handoff rejection rules](https://docs.vapi.ai/squads/handoff/messages-and-rejection#rejection-plan) · [Dynamic handoff destinations](https://docs.vapi.ai/squads/handoff/destinations#dynamic-handoffs)
 
-Test a successful verification, a failed verification, and an attempted handoff before verification. In the call logs, check that Claims Intake starts only after success, and listen for a contextual opening without a second greeting.
+Make three test calls. Pass verification, fail verification, and try to hand off early. Check the logs to see that Claims Intake starts only after success, then listen for whether it picks up the conversation without a second greeting.
 
 ## Evaluate calls after handoffs
 
-Structured output definitions are attached to assistants through `artifactPlan.structuredOutputIds`. Vapi extracts them when the call ends, using the effective artifact plan of the assistant active at that point. This applies to handoffs between standalone assistants as well as handoffs inside a squad. If Identification verifies the caller and the call ends with Claims Intake, a verification output configured only on Identification will be missing from the final results. A missing output means the result is unavailable. It doesn't establish that verification failed. [Structured outputs](https://docs.vapi.ai/assistants/structured-outputs)
+Imagine Identification verifies Jordan and the call ends with Claims Intake. Which assistant’s configuration tells Vapi what to extract? Vapi uses the effective artifact plan of the assistant active at the end, both inside a squad and after a standalone handoff. Put the IDs under `artifactPlan.structuredOutputIds`. If the verification output exists only on Identification, it’ll be missing from the final results. Treat a missing value as unavailable. [Structured outputs](https://docs.vapi.ai/assistants/structured-outputs)
 
-Configure structured outputs for every assistant in the flow. A caller can hang up at any stage, even when the assistant has no tool to end the call. The right set of outputs depends on which stages the caller may have reached by then.
+Plan for a caller who hangs up at any point, even when the assistant has no tool to end the call. Give each assistant the structured outputs for the stages someone could have reached by then.
 
 | Call flow | Where to configure the outputs |
 | --- | --- |
@@ -188,9 +188,9 @@ Configure structured outputs for every assistant in the flow. A caller can hang 
 | Network or orchestrator squad | Use `membersOverrides.artifactPlan` to give every member the full set of output IDs when callers can reach stages in different orders. Avenford can use this shared setup with full message history enabled. |
 | Standalone handoff | Add the relevant earlier-stage IDs to the destination assistant's saved artifact plan, or use `destinations[].assistantOverrides.artifactPlan` if they apply only when the assistant is reached through that handoff. |
 
-In the sequential example, attach a boolean `claimIntakeSucceeded` starting at Claims Intake. A caller who hangs up during Identification never attempted intake and should stay out of an intake completion metric. When every member shares the same outputs, use a status such as `not_reached`, `incomplete`, or `succeeded` to distinguish a skipped stage from one that began and then stopped.
+Suppose Jordan hangs up during Identification. They never tried intake, so leave that call out of the intake completion metric. In a sequential squad you can add `claimIntakeSucceeded` from Claims Intake onward. If every member shares its outputs, use a status such as `not_reached`, `incomplete`, or `succeeded` to tell a skipped stage from one that began and then stopped.
 
-Include `fullMessageHistoryEnabled: true` on the effective artifact plan so analysis can use evidence from earlier stages. This shared squad example keeps full history and includes three output IDs. Replace them with your structured output IDs. [Call artifacts across handoffs](https://docs.vapi.ai/assistants/call-recording#squad-and-transfer-behavior) · [Handoff destination overrides](https://docs.vapi.ai/squads/handoff/destinations)
+For the shared setup below, `fullMessageHistoryEnabled: true` lets the analysis see evidence from earlier stages. Replace the three example IDs with your own structured output IDs. [Call artifacts across handoffs](https://docs.vapi.ai/assistants/call-recording#squad-and-transfer-behavior) · [Handoff destination overrides](https://docs.vapi.ai/squads/handoff/destinations)
 
 ```json
 {

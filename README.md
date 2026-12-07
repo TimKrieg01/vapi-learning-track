@@ -1,6 +1,6 @@
 # Vapi Learning Track
 
-An open, chapter-based guide to Vapi's platform concepts and implementation details.
+Build your way through the Vapi Learning Track, from a first voice assistant to tools, handoffs, and call review.
 
 ## Run locally
 

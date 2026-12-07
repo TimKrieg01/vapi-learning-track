@@ -1,12 +1,12 @@
 # Chapter 3: Tools
 
-Tools give an assistant a way to take action or retrieve information during a conversation. The assistant's language model (LLM) uses each tool's name, description, and input schema to decide when to call it and what arguments to supply. Vapi then runs the built-in action, sends an HTTP request, or dispatches the call to your application, depending on the tool type. Saved tools attach to the assistant through `model.toolIds`. Inline tool definitions go in `model.tools`. [Tools overview](https://docs.vapi.ai/tools/)
+Jordan asks, “Can you check my claim?” The model can understand the question. To look up the answer, give it a tool. The tool’s name, description, and input schema help the model decide when to call it and what to send. Vapi then runs the built-in action, makes an HTTP request, or dispatches the call to your application. Attach a saved tool with `model.toolIds`, or define one inline in `model.tools`. [Tools overview](https://docs.vapi.ai/tools/)
 
-Avenford starts with one assistant. It can look up an existing claim or take a new one, but first it needs a verification result from Avenford’s backend. We’ll use that same result to gate the handoff in Chapter 4.
+Let’s give Avenford’s assistant a way to look up an existing claim or take a new one. Before it goes ahead, it needs Avenford’s backend to verify the caller. You’ll reuse that same decision when you build a handoff in Chapter 4.
 
 ## Built-in tools
 
-Vapi provides tools for common call and conversation actions. The tool's behavior and required settings depend on the action.
+Start with what the caller needs. If they’re done, the assistant can hang up. If they need a specialist or another phone line, it can hand off or transfer. Vapi has built-in tools for these actions, each with its own settings.
 
 | Tool | When to use it |
 | --- | --- |
@@ -23,15 +23,15 @@ Vapi provides tools for common call and conversation actions. The tool's behavio
 
 | Tool | When to use it | How it runs |
 | --- | --- | --- |
-| [API Request](https://docs.vapi.ai/tools/api-request) | Call an existing HTTPS API directly, such as an claim status endpoint. | Vapi sends the configured method, URL, headers, and body, then waits for its response. A successful JSON response becomes the tool result. |
+| [API Request](https://docs.vapi.ai/tools/api-request) | Call an existing HTTPS endpoint, such as a claim status API. | Vapi sends the method, URL, headers, and body you configure. A successful JSON response becomes the tool result. |
 | [Function](https://docs.vapi.ai/tools/custom-tools) | Use your own handler when the tool needs Vapi call context, custom logic, asynchronous execution, or a browser integration. | A server-side handler receives a Vapi `tool-calls` webhook. It can run synchronously or asynchronously. A client-side Function tool uses a Web SDK event. |
 | [MCP](https://docs.vapi.ai/tools/mcp) | Connect an assistant to an MCP server when you want to expose the tools that server provides. | At the start of each call, Vapi fetches the server's available tools and presents them to the model as normal tools. When the model selects one, Vapi sends the invocation to the MCP server and returns its result. Configure the server URL and, when needed, authentication. |
 
-Choose an MCP tool when the MCP server owns the capabilities and tool definitions. Choose a Function tool when your application needs to implement Vapi's `tool-calls` webhook, or an API Request tool for a direct HTTPS request. [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function) · [MCP tool configuration](https://docs.vapi.ai/tools/mcp/configure)
+Already have an HTTPS endpoint? Start with an API Request tool. Use a Function tool when you need your application to handle Vapi’s `tool-calls` event. If an MCP server already defines the tools you want, connect that server and let Vapi discover them. [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function) · [MCP tool configuration](https://docs.vapi.ai/tools/mcp/configure)
 
 ### Asynchronous Function tools
 
-Set top-level `async: true` on a Function tool when the action can continue without its result. Vapi resolves the tool call immediately with the generic result `Success.` and the assistant can continue its turn without waiting for the server operation to finish. The eventual webhook response is not used as the tool result. Use synchronous execution when the LLM needs the server's returned data to answer accurately. [Async Function behavior](https://docs.vapi.ai/tools/custom-tools-troubleshooting#async-vs-sync-behavior)
+Suppose Jordan asks you to refresh a dashboard while the call continues. Set top-level `async: true` on a Function tool when the assistant can carry on without the result. Vapi returns a generic `Success.` immediately and leaves the operation running. The eventual webhook response doesn’t become the tool result. If the assistant needs returned data to answer, use a synchronous tool. [Async Function behavior](https://docs.vapi.ai/tools/custom-tools-troubleshooting#async-vs-sync-behavior)
 
 ```json
 {
@@ -45,11 +45,11 @@ Set top-level `async: true` on a Function tool when the action can continue with
 }
 ```
 
-The current tool schema exposes `async` on Function tools. API Request tools wait for the configured HTTP endpoint and do not expose this flag; use a Function tool when execution must be dispatched without waiting for the result. The Handoff tool schema also does not expose `async`; a handoff changes which assistant handles the conversation rather than running a background function. [Create Tool API reference](https://docs.vapi.ai/api-reference/tools/create) · [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function)
+Reach for a Function tool when you need that `async` switch. An API Request tool waits for the endpoint’s response and has no `async` flag. A Handoff tool has no such flag either. It changes who handles the live conversation. [Create Tool API reference](https://docs.vapi.ai/api-reference/tools/create) · [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function)
 
 ### Client-side tools for web applications
 
-A client-side tool is a Function tool with no server URL. Instead of sending a webhook to a server, Vapi sends the `tool-calls` event to the browser through the Web SDK. Set `async: true`; the client tool is a fire-and-forget action, and Vapi does not wait for a browser result. Subscribe to the event with `clientMessages: ["tool-calls"]`. [Client-side tools](https://docs.vapi.ai/tools/client-side-websdk)
+What if the action belongs in the browser, like opening a claim panel? Define a Function tool without a server URL. Put `tool-calls` in `clientMessages` to subscribe through the Web SDK. Set `async: true` because Vapi dispatches the event and keeps going without a result from the browser. [Client-side tools](https://docs.vapi.ai/tools/client-side-websdk)
 
 ```json
 {
@@ -69,7 +69,7 @@ A client-side tool is a Function tool with no server URL. Instead of sending a w
 }
 ```
 
-The browser handles the event and performs the UI action. The immediate `Success.` result only confirms that Vapi resolved the asynchronous tool call; it does not tell the LLM what the browser actually did. The assistant can therefore get another turn before the UI action completes. Prompt the assistant to describe the action as started, not completed, until the application reports the outcome.
+When the event arrives, let your app perform the UI action. The immediate `Success.` means Vapi resolved the tool call. The browser may still be opening the panel. Ask the assistant to say it’s starting the action and wait for the app’s outcome before saying it’s done.
 
 ```mermaid
 sequenceDiagram
@@ -85,7 +85,7 @@ sequenceDiagram
   V->>LLM: Adds context and optionally triggers a response
 ```
 
-After the website action finishes, the Web SDK can add its outcome to the conversation with `vapi.send({ type: "add-message", message: { role, content } })`. This adds context; it is not a result returned to the original tool call. By default, the new message triggers an assistant response. Set `triggerResponseEnabled: false` to add context silently so the LLM can use it on its next turn. For example, the app can report that the panel opened successfully or explain that the requested item was unavailable.
+Once the panel opens, tell the assistant what happened with `vapi.send({ type: "add-message", message: { role, content } })`. That message joins the conversation as new context. The original tool call still has its own result. By default the new message triggers a reply. To save it for the next turn, set `triggerResponseEnabled: false`. You can use the same flow to tell the assistant when an item was unavailable.
 
 ```js
 vapi.send({
@@ -100,30 +100,30 @@ vapi.send({
 
 [Inject data during a call](https://docs.vapi.ai/tools/client-side-websdk#inject-data-during-the-call) · [Add-message control](https://docs.vapi.ai/calls/call-features#add-a-message-to-the-conversation)
 
-This pattern fits browser actions such as changing a page, opening a panel, or reading client-side state. If the assistant must reason over a tool's returned data before continuing, use a synchronous server-based Function tool or API Request tool instead. For server-driven live call control, see [Chapter 2: Assistants](./02-assistants.md#live-listening-and-call-control).
+Use this pattern to open a panel, change a page, or read browser state. When the assistant needs the tool’s data before it can continue, reach for a synchronous server-side Function tool or an API Request tool. For live call control from your server, see [Chapter 2: Assistants](./02-assistants.md#live-listening-and-call-control).
 
 ## Anatomy of an API Request tool
 
-The tool name and description tell the model what the tool does and when to call it. The remaining fields tell Vapi how to build the HTTP request and handle its response.
+Let’s follow a claim lookup from the model to your API. You’ll give the model a name and a description so it knows when to ask for the lookup. The other fields tell Vapi what to send to the API and what to pull out of the response.
 
-| Dashboard setting | Configuration field | What it controls |
-| --- | --- | --- |
-| Tool Name and Description | `name`, `description` | The name the model calls and instructions on when to use the tool. |
-| Request URL and Method | `url`, `method` | The destination and HTTP verb, such as `POST`. |
-| Authorization | `credentialId` | The saved credential Vapi uses to authenticate to the destination. |
-| Request Headers | `headers.properties` | Custom HTTP headers. Each configured header can have a fixed value or a Liquid template. |
-| Request Body | `body.properties`, `body.required` | The JSON Schema the model sees. It defines what the model fills in. |
-| Static Body Fields | Top-level `parameters` | Key/value pairs Vapi adds after the model supplies its arguments. |
-| Response Body | `variableExtractionPlan.schema` | Fields to copy from the JSON response into call variables under the same names. |
-| Aliases | `variableExtractionPlan.aliases` | Liquid expressions that copy, rename, or transform response values into call variables. |
+| Configuration field | What you use it for |
+| --- | --- |
+| `name`, `description` | Give the model the name to call and tell it when to call it. |
+| `url`, `method` | Choose where the request goes and the HTTP verb, such as `POST`. |
+| `credentialId` | Use a saved credential to authenticate the request. |
+| `headers.properties` | Add custom headers with fixed values or Liquid templates. |
+| `body.properties`, `body.required` | Describe the values the model can fill in and which ones it must supply. |
+| Top-level `parameters` | Add values after the model supplies its arguments. |
+| `variableExtractionPlan.schema` | Copy named fields from the JSON response into call variables. |
+| `variableExtractionPlan.aliases` | Use Liquid to copy, rename, or transform a response value into a call variable. |
 
-Liquid resolves at execution time in the request URL, configured header values, and static body field values. The Request Body schema describes the values the model should generate. For endpoint authentication, **Integrations → Server Configuration** offers saved Custom Credentials for bearer tokens, HMAC signatures, and OAuth 2.0 client credentials. An API Request tool references one with `credentialId`. Use the credential for secrets and custom headers for request metadata. [Configure API requests](https://docs.vapi.ai/tools/api-request/configuration) · [Server authentication](https://docs.vapi.ai/server-url/server-authentication#creating-custom-credentials)
+Liquid resolves when the tool runs, including in the URL, configured header values, and static body values. Use the body schema for values you want the model to supply. For authentication, put bearer tokens, HMAC signatures, or OAuth 2.0 client credentials in a saved Custom Credential and reference it with `credentialId`. Use custom headers for request metadata. [Configure API requests](https://docs.vapi.ai/tools/api-request/configuration) · [Server authentication](https://docs.vapi.ai/server-url/server-authentication#creating-custom-credentials)
 
 ### Request Body and Static Body Fields
 
-Use **Request Body** for values that depend on what the caller asks for. Use **Static Body Fields** for values the application already knows or Vapi can resolve from the call. Both contribute fields to the same outgoing JSON body.
+Some values come from the caller. Others, like the active call ID, are already available to your application or to Vapi. Put the first group in the `body` schema and the second in top-level `parameters`. Vapi combines both in a single JSON body.
 
-In this claim lookup, `body.properties` describes what the model can fill in. It defines an claim reference and an optional `detail` chosen from an `enum`. The `body.required` list makes the claim reference mandatory. The top-level `parameters` array defines the fixed source and where to get the call ID.
+For a claim lookup, ask the model for a claim reference and let it choose an optional level of `detail` from an `enum`. Make the reference mandatory in `body.required`. Use `parameters` to supply the fixed source and resolve the call ID.
 
 ```json
 {
@@ -160,13 +160,13 @@ In this claim lookup, `body.properties` describes what the model can fill in. It
 }
 ```
 
-For a caller who says “What’s the status of claim CL-4821?”, the two definitions produce these values at execution time.
+Now imagine Jordan asks, “What’s the status of claim CL-4821?” Here’s how those values come together when the tool runs.
 
 | From Request Body | From Static Body Fields |
 | --- | --- |
 | The model supplies `claimReference: "CL-4821"` and `detail: "status"`. | Vapi adds `source: "vapi"` and resolves the call ID from the active call. The model does not need to supply either value. |
 
-Vapi merges those values into a single HTTP body. If the same key appears on both sides, the Static Body Fields value wins. The configured `X-Call-Type` is sent separately as an HTTP header.
+Vapi combines the two sets of values into one HTTP body. When both supply the same key, the value from top-level `parameters` wins. The `X-Call-Type` header travels separately.
 
 **API Request tool — HTTP body sent to the claims API**
 
@@ -179,11 +179,11 @@ Vapi merges those values into a single HTTP body. If the same key appears on bot
 }
 ```
 
-Use the call ID to correlate backend work across tool requests. For example, a backend can key a short-lived Redis record or database row by call ID to cache lookups or track which identity has been verified for that call. The backend owns and checks that state before returning protected data. The ID identifies the call. A verification flow establishes the caller's identity. [Request body schema](https://docs.vapi.ai/tools/api-request/configuration#define-model-generated-request-values) · [Static parameters](https://docs.vapi.ai/tools/static-variables-and-aliases/static-parameters) · [Server events](https://docs.vapi.ai/server-url/events)
+Your backend can use the call ID to connect related requests, such as in a short-lived Redis record or database row. It can store which identity it verified for that call and check that state before returning protected data. The call ID tells you which call it is. Verification tells you who the caller is. [Request body schema](https://docs.vapi.ai/tools/api-request/configuration#define-model-generated-request-values) · [Static parameters](https://docs.vapi.ai/tools/static-variables-and-aliases/static-parameters) · [Server events](https://docs.vapi.ai/server-url/events)
 
 ### How the same values reach a Function tool
 
-The same claim lookup can run through a server-side Function tool. Its model-facing fields are `function.name` and `function.description`, and the input schema moves to `function.parameters`. The top-level `parameters` still adds `source` and `callId` to the model's arguments.
+Now run the same lookup through a server-side Function tool. Name and describe it under `function`. The inputs the model sees go in `function.parameters`, and the top-level `parameters` still supplies the source and call ID.
 
 **Function tool — HTTP body sent to the webhook (excerpt)**
 
@@ -213,13 +213,13 @@ The same claim lookup can run through a server-side Function tool. Its model-fac
 }
 ```
 
-In the API Request example, the claims API reads `claimReference` directly from the HTTP body. In the Function example, your webhook reads it from `message.toolCallList[0].function.arguments` for the single tool call shown. The envelope also provides the tool name, tool call ID, and call context. A synchronous handler can use the name to dispatch the lookup and returns a result matched to the tool call ID. The explicit `callId` argument is included here to make the two requests comparable. The Function webhook already carries it as `message.call.id`. [Function tool request and response format](https://docs.vapi.ai/tools/custom-tools#request-format-understanding-the-tool-call-request) · [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function)
+If you switch from API Request to Function, follow the values one level deeper. The claims API reads `claimReference` from the HTTP body. For this single Function tool call, your webhook reads it from `message.toolCallList[0].function.arguments`. The envelope also gives you the name, tool call ID, and call context. A synchronous handler can use the name to pick the lookup and match its result to the tool call ID. The example includes the call ID as an explicit argument for comparison. The webhook already carries it in `message.call.id`. [Function tool request and response format](https://docs.vapi.ai/tools/custom-tools#request-format-understanding-the-tool-call-request) · [API Request vs. Function](https://docs.vapi.ai/tools/api-request-vs-function)
 
-Vapi sends a server-side Function tool's webhook as a POST to the selected server URL, such as the tool's `server.url`. Custom headers and authentication are configured on that server object, for example `server.headers` and `server.credentialId`. [Server URL settings](https://docs.vapi.ai/server-url/setting-server-urls)
+Vapi posts the Function webhook to the selected server URL, such as `server.url` on the tool. Use that server object for settings like `server.headers` and `server.credentialId`. [Server URL settings](https://docs.vapi.ai/server-url/setting-server-urls)
 
 ### Response Body and Aliases
 
-The API Request tool's JSON response is available to the model as a tool result. Response extraction is useful when a specific value also needs to become a call variable for a later tool. For example, suppose the endpoint returns the following response.
+Once the claims API replies, the model can see its JSON response as the tool result. What if you need part of that response later in the call? Save it as a call variable. Suppose the endpoint returns this.
 
 ```json
 {
@@ -228,7 +228,7 @@ The API Request tool's JSON response is available to the model as a tool result.
 }
 ```
 
-**Response Body** selects fields by name and type. The `schema` below copies the Boolean `authenticated` into a call variable also named `authenticated`. **Aliases** lets you choose a different name and use Liquid to reach nested fields or transform values. Here, `$` refers to the parsed response body. The two options can be used together. [Use response data](https://docs.vapi.ai/tools/api-request/response-data) · [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain)
+Use `variableExtractionPlan.schema` to copy a field by name and type. Here it saves the Boolean `authenticated` under the same name. Use `variableExtractionPlan.aliases` when you need a different name, a nested value, or a transformation. In the Liquid expression, `$` is the parsed response body. You can use the two options together. [Use response data](https://docs.vapi.ai/tools/api-request/response-data) · [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain)
 
 ```json
 {
@@ -249,7 +249,7 @@ The API Request tool's JSON response is available to the model as a tool result.
 
 ## Trust boundaries for tool inputs
 
-The top-level `parameters` array works on both API Request and Function tools. Vapi resolves its Liquid values on the server and merges them after model-generated arguments, so a configured parameter wins if the model supplies the same key. The value's source still determines whether it can be trusted. [Set static parameters](https://docs.vapi.ai/tools/static-variables-and-aliases/static-parameters)
+Suppose the model supplies a call ID and you’ve also set that key in top-level `parameters`. For both API Request and Function tools, Vapi resolves the Liquid on the server and applies the configured value last. Before trusting a value, check where it came from. [Set static parameters](https://docs.vapi.ai/tools/static-variables-and-aliases/static-parameters)
 
 | Source | What it can establish |
 | --- | --- |
@@ -258,17 +258,17 @@ The top-level `parameters` array works on both API Request and Function tools. V
 | Model-generated arguments and values extracted from the conversation | Inputs such as an claim reference or requested action. Treat these as untrusted for authorization. |
 | An alias copied from a tool result | The value inherits the trust of the tool that produced it. A backend-computed verification decision can be used as a gate. An echoed argument or an LLM inference cannot establish identity. |
 
-Aliases copy response fields into call variables. The original tool response can still be visible to the model, so keep credentials and authentication secrets on the server. [Tool variable trust tiers](https://docs.vapi.ai/tools/static-variables-and-aliases/how-variables-work#the-variable-bag) · [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain)
+An alias copies a response field into a call variable, and the original response can still be visible to the model. Keep credentials and authentication secrets on your server. [Tool variable trust tiers](https://docs.vapi.ai/tools/static-variables-and-aliases/how-variables-work#the-variable-bag) · [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain)
 
 ## Tool rejection plan
 
-`rejectionPlan` is a per-tool check Vapi evaluates before execution. The tool is rejected when every top-level condition matches. Conditions can check recent messages with a regular expression, evaluate a Liquid expression, or group checks with AND or OR. A Liquid rejection condition outputs exactly `true` to match or `false` to leave execution allowed. An empty plan leaves the tool unrestricted. [Tool rejection plan schema](https://docs.vapi.ai/tools/tool-rejection-plan#schema)
+Want Vapi to catch a tool call before it runs? Add a `rejectionPlan`. Vapi rejects the call when every top-level condition matches. You can check recent messages with a regular expression, run a Liquid expression, or group checks with AND or OR. Have a Liquid condition output exactly `true` to match or `false` to let the tool proceed. An empty plan leaves the tool unrestricted. [Tool rejection plan schema](https://docs.vapi.ai/tools/tool-rejection-plan#schema)
 
 ### Example: Verify the caller before taking a claim
 
-Jordan wants to file a claim. Avenford’s backend runs the identity verification flow. The assistant calls the verification status tool to check the outcome and save a call variable. A separate claim-intake tool can run only after successful verification. Apply the same gate to any other tool that accesses protected data or takes a protected action.
+Imagine Jordan asks to start a claim. Avenford’s backend verifies their identity, and the assistant calls a status tool to check the outcome and save a call variable. The intake tool can then use that decision as a gate. Use the same pattern for any other tool that touches protected data or takes a protected action.
 
-**Verification tool.** This partial API Request tool configuration sends Vapi's call ID as a static parameter. The endpoint looks up the verification state for that call and returns a JSON boolean such as `{"authenticated": true}` only when verification has succeeded. The alias stores that boolean decision as a call variable with one of two explicit values, `verified` or `unverified`.
+Start with the verification tool. Pass Vapi’s call ID as a static parameter so your endpoint can look up the verification state. It should return `{"authenticated": true}` only when verification succeeded. Use an alias to turn the Boolean into an explicit call variable, `verified` or `unverified`.
 
 ```json
 {
@@ -290,7 +290,7 @@ Jordan wants to file a claim. Avenford’s backend runs the identity verificatio
 }
 ```
 
-**Protected tool.** Add this fragment to Avenford’s claim-intake tool. The same gate works on other protected API Request and Function tools. The condition rejects the call when `callerVerification` is missing, unverified, or any value other than the exact marker `verified`. The protected endpoint is reached only after the verification tool has returned a successful decision and the alias has been set.
+Now give the claim-intake tool its gate. This fragment works on protected API Request and Function tools. If `callerVerification` is missing or anything other than `verified`, Vapi rejects the attempt before it reaches the protected endpoint.
 
 ```json
 {
@@ -308,11 +308,11 @@ Jordan wants to file a claim. Avenford’s backend runs the identity verificatio
 }
 ```
 
-Reserve `callerVerification` for the verification tool. Keep it out of model-facing schemas and other variable writers, including handoff extraction. The destination API or Function handler must authenticate the incoming request and independently look up the verified identity for the call, check that verification is still valid, and authorize the requested account or action. The alias controls tool execution inside Vapi. GPT-Live assistants skip `rejectionPlan`, so their enforcement happens in the backend. [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain) · [GPT-Live tool behavior](https://docs.vapi.ai/gpt-live/tools)
+Keep `callerVerification` reserved for the verification tool. Leave it out of model-facing schemas and other places that write variables, including handoff extraction. When the protected request arrives, your API or handler should authenticate it, look up the verified identity for the call, check that it’s still valid, and decide whether that identity can take the requested action. The alias gates the tool inside Vapi. For GPT-Live assistants, which skip `rejectionPlan`, enforce the gate in your backend. [Extract and chain values](https://docs.vapi.ai/tools/static-variables-and-aliases/extract-and-chain) · [GPT-Live tool behavior](https://docs.vapi.ai/gpt-live/tools)
 
 ## Tool messages
 
-The tool's `messages` array can supply fixed speech or guide the model's response around execution. Available options can vary by tool type.
+When an assistant starts a lookup, a brief “I’ll check that for you” can help the caller follow along. Use the tool’s `messages` array to give it words to say or guidance on how to respond. Which options you can use depends on the tool type.
 
 | Message type | When it applies |
 | --- | --- |
@@ -321,13 +321,13 @@ The tool's `messages` array can supply fixed speech or guide the model's respons
 | `request-complete` | When the tool finishes successfully. |
 | `request-failed` | When execution fails. |
 
-Where supported, `blocking: true` on a fixed start message makes execution wait for the message to finish. With `blocking: false`, execution can begin while the message plays. [Function tool messages](https://docs.vapi.ai/tools/custom-tools#step-3-configure-messages) · [API Request tool messages](https://docs.vapi.ai/tools/api-request/reliability)
+If you want the caller to hear a fixed start message in full before the tool runs, set `blocking: true` where supported. With `blocking: false`, execution can begin while the message plays. [Function tool messages](https://docs.vapi.ai/tools/custom-tools#step-3-configure-messages) · [API Request tool messages](https://docs.vapi.ai/tools/api-request/reliability)
 
 ### Guide the response after success or failure
 
-Both API Request tools and Function tools use the shared `ToolMessageComplete` and `ToolMessageFailed` schemas, which allow `role: "system"`. This applies to synchronous and asynchronous Function tools. The role defaults to `assistant`, which speaks the configured content as written. With `system`, Vapi passes the content as a hint to the model alongside the tool result, and the model generates the spoken response using that result and conversation context. The API schema defines the role for these two message types, so use it when the tool result should guide what the model says next. [Tool message schemas](https://docs.vapi.ai/api-reference/tools/create) · [API Request reliability guide](https://docs.vapi.ai/tools/api-request/reliability#keep-the-caller-informed)
+You can give the model guidance after a tool runs by using `role: "system"` on `ToolMessageComplete` or `ToolMessageFailed`. API Request tools and both synchronous and asynchronous Function tools share these schemas. The default `assistant` role speaks the configured text as written. With `system`, the model gets the text as guidance along with the tool result and writes a reply that fits the conversation. [Tool message schemas](https://docs.vapi.ai/api-reference/tools/create) · [API Request reliability guide](https://docs.vapi.ai/tools/api-request/reliability#keep-the-caller-informed)
 
-For Avenford's claim lookup, the success message tells the model to summarize the returned status. The failure message tells it how to recover without guessing the status.
+Back on the Avenford call, tell the assistant how to summarize a status when the lookup succeeds. If the request fails, give it a way to help Jordan without guessing the status.
 
 ```json
 {
@@ -348,9 +348,9 @@ For Avenford's claim lookup, the success message tells the model to summarize th
 
 ### Dynamic start messages with `bot_say`
 
-For Function and Handoff tools, `bot_say` lets the model generate a message tailored to the current call. It belongs in `function.parameters.properties`, alongside the tool's regular arguments. A description tells the model what the message should say. Adding it to `required` asks the model to supply it each time.
+Want the assistant to say what it’s checking on this particular call? For Function and Handoff tools, put `bot_say` alongside the regular arguments in `function.parameters.properties`. Describe what the message should say. To ask the model to supply it each time, also list it in `required`.
 
-A `request-start` entry controls the tool's separate start message. The distinction matters when the tool also supplies `bot_say`.
+Now decide what else the caller should hear at the start. The `request-start` entry controls a separate message, so its value matters when you use `bot_say` too.
 
 | `request-start` configuration | What the caller hears |
 | --- | --- |
@@ -358,9 +358,9 @@ A `request-start` entry controls the tool's separate start message. The distinct
 | Entry omitted, including when `messages` is omitted | The tool's default behavior applies. Vapi may add a filler like “One moment,” even if it already spoke `bot_say`. |
 | Entry present with non-empty `content` | The caller can hear both the dynamic `bot_say` message and the configured start message. |
 
-If `bot_say` is missing or blank, Vapi skips the dynamic message. An explicit empty `request-start` still suppresses the filler, while an omitted entry leaves the default behavior in place. Other message entries, such as `request-failed`, can stay in the array. [Dynamic tool message configuration](https://docs.vapi.ai/tools/dynamic-tool-messages)
+If the model leaves `bot_say` blank, there’s no dynamic message. An empty `request-start` still suppresses the filler, while omitting that entry keeps the default behavior. You can leave other entries such as `request-failed` in the array. [Dynamic tool message configuration](https://docs.vapi.ai/tools/dynamic-tool-messages)
 
-This partial Function tool configuration asks the model for the caller's claim reference and a short acknowledgment. It uses an explicit empty start entry so the acknowledgment comes from `bot_say`.
+For the claim lookup, ask the model for the reference and a short acknowledgment. Give `request-start` empty content so `bot_say` supplies the acknowledgment.
 
 ```json
 {
@@ -387,11 +387,11 @@ This partial Function tool configuration asks the model for the caller's claim r
 }
 ```
 
-**A non-empty `bot_say` delays execution until the assistant finishes speaking.** The caller cannot interrupt that message. Vapi removes the spoken `bot_say` value from the arguments before running the tool, so the handler in this example receives the claim reference. Keeping the acknowledgment short limits the delay before the lookup starts. [Dynamic tool messages and supported tools](https://docs.vapi.ai/tools/dynamic-tool-messages)
+Keep that acknowledgment short. A non-empty `bot_say` delays execution until it finishes playing, and the caller can’t interrupt it. Vapi takes the spoken `bot_say` value out before running the tool, so your handler receives the claim reference. [Dynamic tool messages and supported tools](https://docs.vapi.ai/tools/dynamic-tool-messages)
 
 ## Tool versioning
 
-Saved tools are versioned independently of assistants. A saved tool set to **Latest** follows the newest published tool version. A tool pinned to a numbered version, such as **v3**, keeps using that version until the assistant's selection changes and is published. Inline definitions in `model.tools` are part of the assistant configuration. [Assistant and tool versioning](https://docs.vapi.ai/assistants/versioning/versioning-with-assistants-and-tools#how-version-pinning-works)
+When you publish a new tool version, decide who should pick it up. A saved tool set to **Latest** follows the latest published tool version. A tool pinned to **v3** stays there until you change the assistant’s selection and publish it. Inline tools in `model.tools` travel with the assistant’s own configuration. [Assistant and tool versioning](https://docs.vapi.ai/assistants/versioning/versioning-with-assistants-and-tools#how-version-pinning-works)
 
 ## Check your understanding
 

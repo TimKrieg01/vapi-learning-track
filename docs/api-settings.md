@@ -1,8 +1,8 @@
 # API settings
 
-Save the credentials and region that the learning track should use for browser-side API requests.
+Before you use an Apply button or try an API request, save your Vapi keys and organization region here.
 
-After saving, [open the API try-out page](/try-it-out) to list assistants or create a test assistant.
+Ready to check the connection? [Open the API try-out page](/try-it-out) to list your assistants or create a test assistant.
 
 <ApiSettings />
 

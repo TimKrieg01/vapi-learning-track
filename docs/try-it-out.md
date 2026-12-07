@@ -1,8 +1,8 @@
 # Vapi API try-out
 
-Use this page to check direct browser requests against a Vapi organization. First save your keys and organization region on the [API settings page](/api-settings), then list assistants or create a test assistant.
+Want to see your first Vapi request work? Save your keys and organization region on the [API settings page](/api-settings), then try listing assistants or creating a test assistant below.
 
-Your settings are held in this browser tab's session storage and are sent directly from your browser to Vapi. They are cleared when the tab's session ends.
+Your browser sends the requests directly to Vapi. It keeps your settings for this tab’s session and clears them when the session ends.
 
 <ApiSmokeTest />
 

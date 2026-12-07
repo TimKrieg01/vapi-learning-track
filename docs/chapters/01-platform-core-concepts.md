@@ -1,12 +1,12 @@
 # Chapter 1: Platform core concepts and ontology
 
-Vapi has a broad set of capabilities, and its documentation can be difficult to navigate before you have a mental model of how the pieces relate. This chapter introduces the core objects and the lifecycle around a conversation. It is an orientation map; the linked documentation remains the source for configuration details.
+What has to happen between a caller saying hello and an assistant helping them? Start with one call and follow it through Vapi. You’ll meet the pieces you’ll use in later chapters and see where to look when you’re ready to configure them.
 
-Throughout the guide, we’ll follow **Avenford Insurance**, a fictional insurer building a voice service for claims and policy questions. Jordan calls Avenford after a car accident to file a claim. At first, one assistant can greet Jordan and explain what information to prepare. As Avenford adds tools and specialist assistants, the same service can verify Jordan’s identity, take the claim, answer policy questions, and report the outcome after the call.
+Meet **Avenford Insurance**, the fictional insurer we’ll build for throughout the guide. Jordan calls after a car accident. At first, one assistant can greet Jordan and explain what information to prepare. As you add tools and specialist assistants, the same service can verify Jordan’s identity, take the claim, answer policy questions, and report how the call went.
 
 ## The platform ontology
 
-An **assistant** is the core unit of conversation behavior. Tools give an assistant capabilities. A **squad** groups one or more assistants for a call. Structured output definitions are linked to assistants, while Evals and Simulations are test definitions that are run against an assistant or squad.
+Start with an **assistant**. It defines how the conversation works. Give it **tools** when it needs to take an action, or put it in a **squad** when several assistants need to work together. Structured outputs help you capture what happened. Evals and Simulations let you test an assistant or squad separately.
 
 ```mermaid
 flowchart LR
@@ -25,22 +25,22 @@ flowchart LR
   SimulationRun -. simulates .-> Target
 ```
 
-The relationship matters:
+Here’s how to read the map as you build:
 
 - An assistant can use one or more tools.
 - Assistants in a squad can hand off to each other. [Squads and handoffs](./04-squads)
 - A structured output definition can be linked to an assistant and reused by multiple assistants. It is not attached to a squad or a tool.
 - An Eval or Simulation is defined separately, then run against an assistant or squad. It is not an assistant configuration component.
 
-This is the object map. It applies whether the configuration is saved in Vapi or supplied inline for a particular operation.
+These relationships apply whether you save the configuration in Vapi or supply it inline for one operation.
 
 ## What happens during a conversation
 
-A conversation can start through different connection paths. For phone calls, **inbound** means the customer calls a Vapi-connected number; **outbound** means the application initiates a call to a customer. Web calls, WebSocket audio, and chat are other ways an application can start a Vapi conversation.
+Start with how the caller gets in. A customer who dials a Vapi-connected number makes an **inbound** call. If your application calls the customer, that’s **outbound**. You can also start a conversation through a web call, WebSocket audio, or chat.
 
-The connection path and the configuration source are separate choices. Jordan can dial the same Avenford number whether Vapi uses the standard saved assistant, uses it with a greeting override, or runs a complete inline assistant configuration supplied for that call.
+Once you know how the call comes in, decide where its assistant configuration comes from. Jordan can dial the same Avenford number whether you use the saved assistant as-is, give it a different greeting just for that call, or supply a full inline configuration.
 
-For inbound phone calls, Vapi can ask an application's server which assistant configuration to use. This means the application can keep its configuration outside Vapi and provide the runtime configuration when the call arrives. [Server events: assistant request](https://docs.vapi.ai/server-url/events)
+Need your server to choose who answers? On an inbound phone call, Vapi can ask your server for the assistant configuration. That lets you keep the configuration in your own application and supply it when the call arrives. [Server events: assistant request](https://docs.vapi.ai/server-url/events)
 
 ```mermaid
 flowchart TD
@@ -69,11 +69,11 @@ flowchart TD
   Results -. where configured .-> Monitoring
 ```
 
-Structured outputs analyze the conversation and produce results after it ends. Those results can support reporting in Boards and can be used in monitoring queries where configured. Monitoring evaluates selected historical call data against thresholds. Evals and Simulations are separate test workflows, not automatic steps in every customer conversation.
+When the call ends, structured outputs can capture results you want to report in Boards or use in monitoring queries where configured. Monitoring checks selected historical calls against thresholds. When you want to test how an assistant handles a particular situation, run an Eval or Simulation separately.
 
-For large-scale outbound calling, a Campaign schedules related calls to a contact list using an assistant or squad. It uses the outbound phone-call path shown above. [Outbound campaigns](https://docs.vapi.ai/outbound-campaigns/overview)
+If you need to call a whole contact list, use a Campaign. It schedules related calls with an assistant or squad through the same outbound path shown above. [Outbound campaigns](https://docs.vapi.ai/outbound-campaigns/overview)
 
-> **Configuration note:** A saved assistant or squad is a reusable resource stored in Vapi. A transient assistant or squad is supplied inline for one operation. Overrides apply to the configuration for a particular operation without changing the saved version. In an inbound setup, an application can also keep its configuration on its own server and provide it when Vapi handles the call.
+> Think of a saved assistant or squad as a configuration you can reuse. A transient one lives inline for a single operation. An override changes the configuration for that operation while keeping the saved resource available for future calls. On an inbound call, your own server can also supply the configuration when Vapi asks for it.
 
 ## Further documentation
 
