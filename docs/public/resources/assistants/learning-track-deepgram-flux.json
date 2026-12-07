@@ -213,9 +213,7 @@
       }
     },
     "startSpeakingPlan": {
-      "smartEndpointingPlan": {
-        "provider": "vapi"
-      }
+      "smartEndpointingEnabled": false
     },
     "keypadInputPlan": {
       "enabled": false,
