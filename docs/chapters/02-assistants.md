@@ -150,13 +150,48 @@ After “three four,” the assistant leaves room for more digits before respond
 
 ### Configure turn-taking in Vapi
 
-The **Start Speaking Plan** is `startSpeakingPlan` in the assistant API. Vapi’s heuristics use timing rules under `transcriptionEndpointingPlan`, including a separate timer after a number. LiveKit and custom servers are selected under `smartEndpointingPlan`. Deepgram Flux can use its own end-of-turn signal when the smart endpointing plan is absent. Start with the assistant you just created, then try the same exchange with LiveKit and Deepgram Flux. [Start Speaking Plan](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-plan)
+The **Start Speaking Plan** is `startSpeakingPlan` in the assistant API. It has two settings to distinguish. `smartEndpointingPlan` selects the endpointing approach. `transcriptionEndpointingPlan` supplies the timers for Vapi’s transcript heuristics when those heuristics are in use.
+
+- **Vapi** (`smartEndpointingPlan.provider: "vapi"`) selects transcript heuristics even when the transcriber has its own end-of-turn detector. If you omit the transcription plan, Vapi uses its default timers.
+- **LiveKit** uses a turn detector for English conversations. A **custom endpointing server** lets your application return its own wait time.
+- **Off** leaves `smartEndpointingPlan` out of the config. Vapi’s documented decision order gives a transcriber with built-in end-of-turn detection, such as Deepgram Flux, priority even if you provide a `transcriptionEndpointingPlan`. Without a built-in end-of-turn signal, Vapi can use the transcript heuristics.
+
+VAD detects speech activity in the pipeline. The fixed silence timer in the diagram is a simplified example of what you could build from that signal. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
 ### 1. Hear the Vapi baseline
 
-The starter uses Vapi’s transcript timing rules. Those rules can wait different amounts of time after a number, after punctuation, or after text without punctuation. A pause after a digit can still look like the end of the turn. [Vapi heuristic endpointing](https://docs.vapi.ai/customization/voice-pipeline-configuration#vapi-heuristic-endpointing)
+The starter selects Vapi and leaves `transcriptionEndpointingPlan` unset. Vapi checks the latest transcript in this order and uses the first matching timer.
+
+| What Vapi sees | Setting | Default wait |
+| --- | --- | ---: |
+| The transcript ends in a number | `onNumberSeconds` | 0.5 s |
+| Punctuation is detected | `onPunctuationSeconds` | 0.1 s |
+| No punctuation is detected | `onNoPunctuationSeconds` | 1.5 s |
+
+As new partial transcripts arrive, the heuristic reevaluates which timer applies to the latest text. If the caller pauses after “one two” and the transcript ends in a number, the number timer can expire before they continue. These rules use surface cues in the transcript. They have no way to tell whether a policy number is complete. [Vapi heuristic endpointing](https://docs.vapi.ai/customization/voice-pipeline-configuration#vapi-heuristic-endpointing)
 
 Start another test call in the Dashboard. Say **“My policy number is A B one two … three four.”** Read it naturally, with a short pause after “two” as if you were checking the next digits. Listen for whether the assistant starts responding before “three four.” On another turn, answer a question with a quick **“Okay”** and notice how long it takes to respond. Keep those two timings in mind for the next calls.
+
+#### Tune one timer and check the call logs
+
+Keep the provider set to Vapi. In **Advanced → Start Speaking Plan**, try setting **On Punctuation Seconds** to **0.5**. The equivalent assistant API fragment is below. The other two values stay at their defaults so you can compare calls with just one timing change.
+
+```json
+{
+  "startSpeakingPlan": {
+    "smartEndpointingPlan": { "provider": "vapi" },
+    "transcriptionEndpointingPlan": {
+      "onNumberSeconds": 0.5,
+      "onPunctuationSeconds": 0.5,
+      "onNoPunctuationSeconds": 1.5
+    }
+  }
+}
+```
+
+Publish the change and make a fresh test call. Say a short sentence such as “I’m ready.” Open that call under **Logs → Calls**. If detailed pipeline logs are available, compare the timestamp of the last relevant transcript update with the start of the model turn. When the punctuation rule wins, look for roughly **500 ms** before the turn starts. The audible reply comes later because the model and voice still have work to do. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+
+To give callers more time between digits, increase `onNumberSeconds`. To respond sooner to speech that comes through without punctuation, lower `onNoPunctuationSeconds`. Try one change at a time, then restore the starter’s timing before moving on.
 
 ### 2. Try LiveKit and adjust the wait
 
