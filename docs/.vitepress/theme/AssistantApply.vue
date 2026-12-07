@@ -177,8 +177,7 @@ function createInstead() {
       <span class="apply-indicator" aria-hidden="true">{{ running ? '' : '→' }}</span>
     </button>
     <div v-if="running" class="apply-progress" role="status" aria-live="polite">
-      <span class="activity-dot" aria-hidden="true"></span>
-      <span>{{ phase }}</span>
+      <span class="apply-phase"><span class="activity-dot" aria-hidden="true"></span>{{ phase }}</span>
       <span class="progress-track" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100"><i :style="{ width: `${progress}%` }"></i></span>
     </div>
     <p v-if="message" class="apply-message" role="status">{{ message }}</p>
@@ -217,9 +216,10 @@ function createInstead() {
 .apply-title { font-size: .95rem; font-weight: 600; }
 .apply-indicator { justify-self: center; color: var(--vp-c-brand-1); font-size: 1.2rem; line-height: 1; }
 .is-running .apply-indicator { width: .85rem; height: .85rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
-.apply-progress { display: flex; max-width: 24rem; align-items: center; gap: .5rem; margin-top: .55rem; color: var(--vp-c-text-2); font-size: .75rem; }
+.apply-progress { display: grid; width: min(100%, 24rem); gap: .4rem; margin-top: .55rem; color: var(--vp-c-text-2); font-size: .75rem; }
+.apply-phase { display: flex; align-items: center; gap: .5rem; }
 .activity-dot { width: .42rem; height: .42rem; flex: 0 0 .42rem; border-radius: 50%; background: var(--vp-c-brand-1); animation: pulse 1s ease-in-out infinite alternate; }
-.progress-track { width: 4rem; height: 3px; flex: 0 0 4rem; overflow: hidden; border-radius: 3px; background: var(--vp-c-divider); }
+.progress-track { width: 100%; height: 3px; overflow: hidden; border-radius: 3px; background: var(--vp-c-divider); }
 .progress-track i { display: block; height: 100%; background: var(--vp-c-brand-1); transition: width .3s ease; }
 .apply-message { margin: .45rem 0 0; color: var(--vp-c-text-2); font-size: .78rem; }
 .apply-message a { margin-left: .35rem; }

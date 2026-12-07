@@ -100,7 +100,15 @@
     "firstMessage": "Thanks for calling Avenford Insurance. I can help you report a motor or home claim. What happened?",
     "firstMessageInterruptionsEnabled": true,
     "firstMessageMode": "assistant-speaks-first",
-    "voicemailDetection": { "provider": "vapi" },
+    "voicemailDetection": {
+      "provider": "vapi",
+      "backoffPlan": {
+        "maxRetries": 6,
+        "startAtSeconds": 5,
+        "frequencySeconds": 5
+      },
+      "beepMaxAwaitSeconds": 0
+    },
     "clientMessages": [
       "conversation-update",
       "function-call",
@@ -190,6 +198,8 @@
       }
     },
     "compliancePlan": {
+      "hipaaEnabled": false,
+      "pciEnabled": false,
       "zdrEnabled": false,
       "securityFilterPlan": {
         "enabled": true,
@@ -201,6 +211,19 @@
           }
         ]
       }
+    },
+    "startSpeakingPlan": {
+      "smartEndpointingPlan": {
+        "provider": "vapi"
+      }
+    },
+    "keypadInputPlan": {
+      "enabled": false,
+      "timeoutSeconds": 2,
+      "delimiters": [
+        "#",
+        "*"
+      ]
     }
   }
 }
