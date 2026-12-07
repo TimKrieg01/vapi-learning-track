@@ -72,24 +72,47 @@ If background traffic makes Jordan hard to hear, denoising can help isolate the 
 
 When Jordan hangs up, the artifact plan governs what Vapi retains or extracts. A recording captures what actually played, a transcript captures the conversation as text, and logs help trace events such as tool calls. Structured output definitions select which outcomes to extract, such as whether Jordan reached claims intake. [Call artifact options](https://docs.vapi.ai/assistants/call-recording#artifact-plan-options) · [Chapter 6](./06-structured-outputs-evaluation-and-observability.md)
 
-<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Avenford FNOL assistant with Vapi endpointing" />
+### Create your first assistant
+
+Let’s create the **Avenford FNOL assistant**. It handles the first notice of loss (FNOL) conversation for a fictional motor or home claim. It asks what happened and summarizes what it heard. This starter has no tools attached, so it can practice intake without filing a claim or looking up a policy.
+
+<AssistantApply config="/resources/assistants/learning-track-simple.json" label="Avenford FNOL assistant" />
+
+Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashboard.vapi.ai/assistants), open **Avenford FNOL Assistant** in the same organization, and start a test call. Tell it you’re reporting a fictional car accident and answer a couple of questions. End the call when you’re ready to try the same exchange with different endpointing settings.
 
 ## Transcription and turn-taking
 
-Voice activity detection (VAD) detects when speech starts or pauses. Endpointing decides whether the caller has finished their turn. Three common ways to make that decision are the transcriber's native signal, Vapi's transcript timing rules, and LiveKit's turn detector. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+Transcription turns speech into text. **Endpointing** decides when the caller has finished their turn and the LLM can start generating a response. A pause could mean the caller is done, or it could mean they’re looking for the next digit of a policy number. If the assistant starts too early, it can cut the caller off or respond to an incomplete number. If it always waits longer, even a quick answer like “okay” can feel slow.
 
-### Which endpointing takes effect?
+Vapi gives you four ways to make that decision: Vapi’s transcript timing rules, LiveKit’s English turn detector, the transcriber’s built-in end-of-turn detection, or your own endpointing server. You’ll try the first three on the same assistant. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
-- **Smart Endpointing is Off.** In the configuration, `startSpeakingPlan.smartEndpointingPlan` is omitted. Vapi uses native end-of-turn detection if the selected transcriber model supports it. Deepgram Flux is one example. Its confidence threshold and timeout are provider settings under `transcriber`. Without a native signal, Vapi falls back to transcript timing rules.
-- **The plan sets `provider: "vapi"`.** Vapi explicitly uses transcript timing. If Jordan pauses halfway through reading a claim reference, a longer number timeout can give them time to finish. Matching custom endpointing rules take priority over the default transcript timers when the native signal is out of use.
-- **The plan sets `provider: "livekit"`.** For an English conversation, LiveKit scores how likely it is that Jordan finished speaking. Its `waitFunction` turns that score into a wait in milliseconds. For example, `800 - 600 * x` waits 800 ms at a score of 0 and 200 ms at 1.
+### 1. Hear the Vapi baseline
 
-[Endpointing decision order and configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+The starter uses Vapi’s transcript timing rules. Those rules can wait different amounts of time after a number, after punctuation, or after text without punctuation. A pause after a digit can still look like the end of the turn. [Vapi heuristic endpointing](https://docs.vapi.ai/customization/voice-pipeline-configuration#vapi-heuristic-endpointing)
 
-Try either endpointing configuration on the assistant above:
+Start another test call in the Dashboard. Say **“My policy number is A B one two … three four.”** Read it naturally, with a short pause after “two” as if you were checking the next digits. Listen for whether the assistant starts responding before “three four.” On another turn, answer a question with a quick **“Okay”** and notice how long it takes to respond. Keep those two timings in mind for the next calls.
+
+### 2. Try LiveKit and adjust the wait
+
+End the call and apply LiveKit to the same assistant. LiveKit uses conversational context to estimate whether the caller has finished. Its `waitFunction` converts that estimate into a wait in milliseconds. Use English for this comparison because Vapi’s LiveKit endpointing supports English conversations. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
 
 <AssistantApply config="/resources/assistants/learning-track-livekit.json" label="LiveKit smart endpointing" :requires-starter="true" />
+
+Return to the assistant in the Dashboard and start a fresh test call. Repeat **“My policy number is A B one two … three four”** with the same pause, then try **“Okay”** again. Did it wait for the full number? Did the short reply still feel quick?
+
+Now open **Advanced → Start Speaking Plan** in the Dashboard. Add `300 +` in front of the current **Wait Function** to give the caller an extra 300 milliseconds. Publish the change and repeat both phrases in a fresh call. Listen for whether the extra time helps with the number and how it changes the response to “Okay.”
+
+### 3. Let Deepgram Flux detect the end of the turn
+
+End the call and apply Deepgram Flux endpointing. This configuration turns off the separate smart endpointing plan so Flux can use its built-in end-of-turn detection. Flux considers the audio and what was said together. Its `eotThreshold` controls how confident it must be to end a turn, and `eotTimeoutMs` caps how long it can wait. [Deepgram Flux configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#deepgram-flux-configuration)
+
 <AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Deepgram Flux endpointing" :requires-starter="true" />
+
+Go back to the Dashboard and start a new test call. Repeat the policy number and the quick **“Okay”** at the same pace. Compare where the assistant starts responding in each call. If all three handle the number, try a slightly longer pause in each configuration and see where the behavior starts to differ.
+
+### 4. Use your own endpointing server
+
+If your workflow needs its own turn-taking logic, Vapi can send the current transcript to a custom endpointing server. The server returns `timeoutSeconds`, which tells Vapi how long to wait before treating the turn as complete. For example, the server could allow a longer pause while it sees an incomplete policy number. [Custom endpointing model configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#custom-endpointing-model-configuration)
 
 ### Interruption detection
 
