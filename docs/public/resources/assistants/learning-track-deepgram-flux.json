@@ -213,7 +213,12 @@
       }
     },
     "startSpeakingPlan": {
-      "smartEndpointingEnabled": false
+      "smartEndpointingEnabled": false,
+      "transcriptionEndpointingPlan": {
+        "onNumberSeconds": 0.5,
+        "onPunctuationSeconds": 0.1,
+        "onNoPunctuationSeconds": 1.5
+      }
     },
     "keypadInputPlan": {
       "enabled": false,

@@ -215,6 +215,11 @@
     "startSpeakingPlan": {
       "smartEndpointingPlan": {
         "provider": "vapi"
+      },
+      "transcriptionEndpointingPlan": {
+        "onNumberSeconds": 0.5,
+        "onPunctuationSeconds": 0.1,
+        "onNoPunctuationSeconds": 1.5
       }
     },
     "keypadInputPlan": {

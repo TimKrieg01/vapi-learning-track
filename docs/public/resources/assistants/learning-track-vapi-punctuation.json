@@ -1,0 +1,234 @@
+{
+  "resourceKey": "learning-track.assistant",
+  "name": "Avenford FNOL Assistant",
+  "managedFields": [
+    "transcriber",
+    "model",
+    "voice",
+    "firstMessage",
+    "firstMessageInterruptionsEnabled",
+    "firstMessageMode",
+    "voicemailDetection",
+    "clientMessages",
+    "serverMessages",
+    "maxDurationSeconds",
+    "backgroundSound",
+    "modelOutputInMessagesEnabled",
+    "transportConfigurations",
+    "observabilityPlan",
+    "credentials",
+    "hooks",
+    "name",
+    "voicemailMessage",
+    "endCallMessage",
+    "endCallPhrases",
+    "compliancePlan",
+    "metadata",
+    "backgroundSpeechDenoisingPlan",
+    "analysisPlan",
+    "artifactPlan",
+    "startSpeakingPlan",
+    "stopSpeakingPlan",
+    "monitorPlan",
+    "credentialIds",
+    "server",
+    "keypadInputPlan"
+  ],
+  "assistant": {
+    "name": "Avenford FNOL Assistant",
+    "model": {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "temperature": 0.5,
+      "maxTokens": 250,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are Avenford Insurance’s First Notice of Loss (FNOL) assistant for motor and home claims.\n\nSpeak calmly and empathetically. Ask one short question at a time and use details the caller has already given you.\n\nConfirm whether the incident involves a vehicle or a home. Ask when and where it happened and what was damaged. For motor claims, ask whether anyone was injured and whether another vehicle was involved. For home claims, ask what caused the damage and whether the home is safe to stay in.\n\nIf anyone is in immediate danger, tell the caller to contact local emergency services before continuing. Use fictional details in this walkthrough. Do not ask for payment information or government ID numbers.\n\nSummarize what you heard and ask the caller to correct any errors. Explain that this is the initial report and that coverage will be reviewed separately. Do not promise coverage, payment, or that a claim has already been filed."
+        }
+      ],
+      "tools": [],
+      "toolIds": [],
+      "toolRefs": [],
+      "reasoningEffort": "low",
+      "serviceTier": "fast"
+    },
+    "voice": {
+      "provider": "vapi",
+      "voiceId": "Elliot",
+      "version": 2,
+      "speed": 1,
+      "cachingEnabled": true,
+      "chunkPlan": {
+        "enabled": true,
+        "formatPlan": {
+          "enabled": true,
+          "replacements": [
+            {
+              "type": "regex",
+              "regex": "\\bAva\\b",
+              "value": "Ay-vuh",
+              "options": [
+                {
+                  "type": "ignore-case",
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "type": "regex",
+              "regex": "\\bAvenford\\b",
+              "value": "Ay-ven-ford",
+              "options": [
+                {
+                  "type": "ignore-case",
+                  "enabled": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "transcriber": {
+      "provider": "deepgram",
+      "model": "flux-general-en",
+      "language": "en",
+      "eotThreshold": 0.7,
+      "eotTimeoutMs": 5000
+    },
+    "firstMessage": "Thanks for calling Avenford Insurance. I can help you report a motor or home claim. What happened?",
+    "firstMessageInterruptionsEnabled": true,
+    "firstMessageMode": "assistant-speaks-first",
+    "voicemailDetection": {
+      "provider": "vapi",
+      "backoffPlan": {
+        "maxRetries": 6,
+        "startAtSeconds": 5,
+        "frequencySeconds": 5
+      },
+      "beepMaxAwaitSeconds": 0
+    },
+    "clientMessages": [
+      "conversation-update",
+      "function-call",
+      "hang",
+      "model-output",
+      "speech-update",
+      "status-update",
+      "transfer-update",
+      "transcript",
+      "tool-calls",
+      "user-interrupted",
+      "voice-input",
+      "workflow.node.started",
+      "assistant.started"
+    ],
+    "serverMessages": [
+      "conversation-update",
+      "end-of-call-report",
+      "function-call",
+      "hang",
+      "speech-update",
+      "status-update",
+      "tool-calls",
+      "transfer-destination-request",
+      "handoff-destination-request",
+      "user-interrupted",
+      "assistant.started"
+    ],
+    "maxDurationSeconds": 600,
+    "backgroundSound": "off",
+    "modelOutputInMessagesEnabled": false,
+    "transportConfigurations": [],
+    "hooks": [],
+    "endCallPhrases": [],
+    "analysisPlan": {
+      "summaryPlan": {
+        "enabled": false
+      },
+      "successEvaluationPlan": {
+        "enabled": false
+      },
+      "structuredDataPlan": {
+        "enabled": false
+      }
+    },
+    "stopSpeakingPlan": {
+      "numWords": 2,
+      "backoffSeconds": 0.8,
+      "acknowledgementPhrases": [
+        "okay",
+        "ok",
+        "alright",
+        "all right",
+        "right",
+        "yes",
+        "yeah",
+        "yep",
+        "uh-huh",
+        "mm-hmm",
+        "mhm",
+        "got it",
+        "I see",
+        "understood",
+        "gotcha",
+        "sure",
+        "yeah okay",
+        "yeah sure",
+        "ja",
+        "ja genau",
+        "genau",
+        "alles klar",
+        "verstehe",
+        "richtig",
+        "stimmt",
+        "aha",
+        "ach so",
+        "gut",
+        "klar",
+        "in Ordnung",
+        "verstanden",
+        "genau so"
+      ]
+    },
+    "backgroundSpeechDenoisingPlan": {
+      "smartDenoisingPlan": {
+        "enabled": true
+      }
+    },
+    "compliancePlan": {
+      "hipaaEnabled": false,
+      "pciEnabled": false,
+      "zdrEnabled": false,
+      "securityFilterPlan": {
+        "enabled": true,
+        "mode": "reject",
+        "replacementText": "<input_security_event action=\"reject\" reason=\"prompt_injection\">Request removed by the input safety filter. Ask the caller to rephrase.</input_security_event>",
+        "filters": [
+          {
+            "type": "prompt-injection"
+          }
+        ]
+      }
+    },
+    "startSpeakingPlan": {
+      "smartEndpointingPlan": {
+        "provider": "vapi"
+      },
+      "transcriptionEndpointingPlan": {
+        "onNumberSeconds": 0.5,
+        "onPunctuationSeconds": 0.5,
+        "onNoPunctuationSeconds": 1.5
+      }
+    },
+    "keypadInputPlan": {
+      "enabled": false,
+      "timeoutSeconds": 2,
+      "delimiters": [
+        "#",
+        "*"
+      ]
+    }
+  }
+}

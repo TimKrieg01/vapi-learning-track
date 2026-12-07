@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="258" viewBox="0 0 960 258" role="img" aria-labelledby="title description">
+<title id="title">A fixed silence timer</title>
+<desc id="description">The assistant starts preparing its reply half a second after Okay and half a second after one two. It asks the caller to repeat while they are saying three four.</desc>
+<rect width="960" height="258" rx="14" fill="#101c29"/>
+<g fill="#e7edf5" font-family="system-ui, sans-serif" font-size="14">
+<path d="M104 27v161" stroke="#293b4d"/><text x="104" y="207" fill="#b9c9d9">0s</text>
+<path d="M200 27v161" stroke="#293b4d"/><text x="200" y="207" fill="#b9c9d9">1s</text>
+<path d="M296 27v161" stroke="#293b4d"/><text x="296" y="207" fill="#b9c9d9">2s</text>
+<path d="M392 27v161" stroke="#293b4d"/><text x="392" y="207" fill="#b9c9d9">3s</text>
+<path d="M488 27v161" stroke="#293b4d"/><text x="488" y="207" fill="#b9c9d9">4s</text>
+<path d="M584 27v161" stroke="#293b4d"/><text x="584" y="207" fill="#b9c9d9">5s</text>
+<path d="M680 27v161" stroke="#293b4d"/><text x="680" y="207" fill="#b9c9d9">6s</text>
+<path d="M776 27v161" stroke="#293b4d"/><text x="776" y="207" fill="#b9c9d9">7s</text>
+<path d="M872 27v161" stroke="#293b4d"/><text x="872" y="207" fill="#b9c9d9">8s</text>
+<path d="M104 188H930" stroke="#475c70"/>
+<text x="20" y="77" font-weight="600">Caller</text>
+<text x="20" y="148" font-weight="600">Assistant</text>
+<rect x="104" y="62" width="28.8" height="22" rx="4" fill="#66dabf"/><text x="104" y="55" >“Okay”</text>
+<rect x="411.20000000000005" y="62" width="96.0" height="22" rx="4" fill="#66dabf"/><text x="411.20000000000005" y="55" >“Policy no. A B”</text>
+<rect x="536" y="62" width="48.0" height="22" rx="4" fill="#66dabf"/><text x="536" y="55" >“One two”</text>
+<rect x="660.8" y="62" width="57.6" height="22" rx="4" fill="#66dabf"/><text x="660.8" y="55" >“Three four”</text>
+<path d="M180.8 114v17" stroke="#c4d2e0" stroke-width="1.5"/><circle cx="180.8" cy="114" r="3" fill="#c4d2e0"/><text x="180.8" y="107" fill="#c4d2e0">End of turn</text>
+<path d="M632 114v17" stroke="#fb9c9b" stroke-width="1.5"/><circle cx="632" cy="114" r="3" fill="#fb9c9b"/><text x="632" y="107" fill="#fb9c9b">Early end of turn</text>
+<rect x="180.8" y="132" width="28.8" height="22" rx="4" fill="#a5b4fc"/><rect x="209.60000000000002" y="132" width="19.2" height="22" rx="4" fill="#f5cb83"/>
+<rect x="632" y="132" width="28.8" height="22" rx="4" fill="#a5b4fc"/><rect x="660.8" y="132" width="19.2" height="22" rx="4" fill="#f5cb83"/>
+<rect x="228.8" y="132" width="144.0" height="22" rx="4" fill="#76adef"/>
+<rect x="680" y="132" width="240.0" height="22" rx="4" fill="#76adef"/>
+<text x="228.8" y="173" >Asks for policy number</text>
+<text x="680" y="173" >Asks caller to repeat</text>
+<rect x="104" y="229" width="12" height="12" rx="2" fill="#66dabf"/><text x="122" y="240" >Caller speech</text>
+<rect x="270" y="229" width="12" height="12" rx="2" fill="#a5b4fc"/><text x="288" y="240" >LLM generation</text>
+<rect x="446" y="229" width="12" height="12" rx="2" fill="#f5cb83"/><text x="464" y="240" >Speech synthesis</text>
+<rect x="632" y="229" width="12" height="12" rx="2" fill="#76adef"/><text x="650" y="240" >Assistant speech</text>
+</g>
+</svg>

@@ -26,7 +26,7 @@ An assistant is the configuration Vapi uses to run a conversation. It defines th
 
 ## Core conversation configuration
 
-The main conversation settings are the system prompt, model, transcriber, voice, tools, first message, and first-message mode. The JSON snippets in this chapter are partial examples of the settings being discussed. Each linked reference covers the available fields and values. In the Dashboard, **View Configuration** shows the JSON behind the settings.
+The main conversation settings are the system prompt, model, transcriber, voice, tools, first message, and first-message mode. The JSON snippets show the relevant parts of the assistant configuration. Each linked reference covers the available fields and values.
 
 - **System prompt:** Describes the assistant's role, goals, boundaries, and how it should use its tools. It guides the language model throughout the conversation; it is not the spoken greeting.
 - **Model (LLM):** Interprets the conversation, follows the prompt, and decides what to say or whether to invoke a tool. Provider and model choice affect capability, response style, latency, and cost.
@@ -92,30 +92,9 @@ Once the configuration is applied, sign in to the [Vapi Dashboard](https://dashb
 
 ### Turn-taking with a fixed silence timer
 
-The assistant asks if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. In this example, a simple timer treats half a second of silence as the end of either turn. Bars show when speech or processing is happening. Diamonds mark when the transcript goes to the LLM. Times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
+The assistant asks if the caller is ready. The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of either turn. The end-of-turn markers show when the transcript goes to the LLM. The times are illustrative, and the diagrams simplify how generation and synthesis can overlap.
 
-```mermaid
-gantt
-    accTitle: Two caller turns with a fixed silence timer
-    accDescr: The assistant waits half a second after Okay and again after one two. It starts asking the caller to repeat while they are still saying three four.
-    dateFormat HH:mm:ss.SSS
-    axisFormat %Ss
-    tickInterval 1second
-    section “Okay”
-    Caller says “Okay”       :done, 00:00:00.000, 00:00:00.300
-    End of turn              :milestone, 00:00:00.800, 0ms
-    LLM generation           :00:00:00.800, 00:00:01.100
-    Speech synthesis         :00:00:01.100, 00:00:01.300
-    Assistant asks for policy number :active, 00:00:01.300, 00:00:02.800
-    section Policy number
-    “My policy number is A B” :done, 00:00:03.200, 00:00:04.200
-    “One two”                 :done, 00:00:04.500, 00:00:05.000
-    “Three four”              :done, 00:00:05.800, 00:00:06.400
-    Premature end of turn     :crit, milestone, 00:00:05.500, 0ms
-    LLM gets “A B one two”   :00:00:05.500, 00:00:05.800
-    Speech synthesis         :00:00:05.800, 00:00:06.000
-    Assistant asks caller to repeat :crit, 00:00:06.000, 00:00:08.500
-```
+![Caller and assistant timeline. The fixed timer ends the policy number turn before the final two digits.](/diagrams/fixed-silence-endpointing.svg)
 
 The pause after “one two” lasts longer than the timer. The LLM gets an incomplete number, and the assistant starts asking the caller to repeat it while they’re still saying “three four.”
 
@@ -123,44 +102,24 @@ The pause after “one two” lasts longer than the timer. The LLM gets an incom
 
 The caller uses the same words and pauses. A turn detector that considers what was said can recognize “Okay” as a complete reply and give the caller more time when the policy number sounds unfinished.
 
-```mermaid
-gantt
-    accTitle: Two caller turns with context-aware endpointing
-    accDescr: The assistant responds promptly to Okay and waits through both pauses in the policy number. The model receives all six characters before replying.
-    dateFormat HH:mm:ss.SSS
-    axisFormat %Ss
-    tickInterval 1second
-    section “Okay”
-    Caller says “Okay”       :done, 00:00:00.000, 00:00:00.300
-    End of turn              :milestone, 00:00:00.500, 0ms
-    LLM generation           :00:00:00.500, 00:00:00.800
-    Speech synthesis         :00:00:00.800, 00:00:01.000
-    Assistant asks for policy number :active, 00:00:01.000, 00:00:02.500
-    section Policy number
-    “My policy number is A B” :done, 00:00:03.200, 00:00:04.200
-    “One two”                 :done, 00:00:04.500, 00:00:05.000
-    “Three four”              :done, 00:00:05.800, 00:00:06.400
-    End of turn               :milestone, 00:00:06.900, 0ms
-    LLM gets “A B one two three four” :00:00:06.900, 00:00:07.200
-    Speech synthesis          :00:00:07.200, 00:00:07.400
-    Assistant reads back the number :active, 00:00:07.400, 00:00:08.500
-```
+![Caller and assistant timeline. The detector waits through the pauses and the assistant reads back the complete policy number.](/diagrams/contextual-endpointing.svg)
 
 After “three four,” the assistant leaves room for more digits before responding. That small wait gives the caller time to finish the number in one turn.
 
 ### Configure turn-taking in Vapi
 
-The **Start Speaking Plan** is `startSpeakingPlan` in the assistant API. It has two settings to distinguish. `smartEndpointingPlan` selects the endpointing approach. `transcriptionEndpointingPlan` supplies the timers for Vapi’s transcript heuristics when those heuristics are in use.
+Configure turn-taking with `startSpeakingPlan`. There are four ways to choose what ends a turn.
 
 - **Vapi** (`smartEndpointingPlan.provider: "vapi"`) selects transcript heuristics even when the transcriber has its own end-of-turn detector. If you omit the transcription plan, Vapi uses its default timers.
-- **LiveKit** uses a turn detector for English conversations. A **custom endpointing server** lets your application return its own wait time.
+- **LiveKit** (`smartEndpointingPlan.provider: "livekit"`) uses a turn detector for English conversations.
+- **Custom endpointing** (`smartEndpointingPlan.provider: "custom-endpointing-model"`) lets your server return its own wait time.
 - **Off** leaves `smartEndpointingPlan` out of the config. Vapi’s documented decision order gives a transcriber with built-in end-of-turn detection, such as Deepgram Flux, priority even if you provide a `transcriptionEndpointingPlan`. Without a built-in end-of-turn signal, Vapi can use the transcript heuristics.
 
 VAD detects speech activity in the pipeline. The fixed silence timer in the diagram is a simplified example of what you could build from that signal. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
 
 ### 1. Hear the Vapi baseline
 
-The starter selects Vapi and leaves `transcriptionEndpointingPlan` unset. Vapi checks the latest transcript in this order and uses the first matching timer.
+The starter selects Vapi and uses the default timers shown below. Vapi checks the latest transcript in this order and uses the first matching timer. Set `transcriptionEndpointingPlan` to tune those timers for your calls.
 
 | What Vapi sees | Setting | Default wait |
 | --- | --- | ---: |
@@ -174,7 +133,9 @@ Start another test call in the Dashboard. Say **“My policy number is A B one t
 
 #### Tune one timer and check the call logs
 
-Keep the provider set to Vapi. In **Advanced → Start Speaking Plan**, try setting **On Punctuation Seconds** to **0.5**. The equivalent assistant API fragment is below. The other two values stay at their defaults so you can compare calls with just one timing change.
+Apply the 500 ms punctuation wait to the same assistant. The configuration keeps the Vapi provider and changes only `onPunctuationSeconds`, so you can compare the calls with one timing change.
+
+<AssistantApply config="/resources/assistants/learning-track-vapi-punctuation.json" label="Vapi endpointing with a 500 ms punctuation wait" :requires-starter="true" />
 
 ```json
 {
@@ -189,9 +150,9 @@ Keep the provider set to Vapi. In **Advanced → Start Speaking Plan**, try sett
 }
 ```
 
-Publish the change and make a fresh test call. Say a short sentence such as “I’m ready.” Open that call under **Logs → Calls**. If detailed pipeline logs are available, compare the timestamp of the last relevant transcript update with the start of the model turn. When the punctuation rule wins, look for roughly **500 ms** before the turn starts. The audible reply comes later because the model and voice still have work to do. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+After applying, make a fresh test call. Say a short sentence such as “I’m ready.” Open that call under **Logs → Calls**. If detailed pipeline logs are available, compare the timestamp of the last relevant transcript update with the start of the model turn. When the punctuation rule wins, look for roughly **500 ms** before the turn starts. The audible reply comes later because the model and voice still have work to do. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
-To give callers more time between digits, increase `onNumberSeconds`. To respond sooner to speech that comes through without punctuation, lower `onNoPunctuationSeconds`. Try one change at a time, then restore the starter’s timing before moving on.
+To give callers more time between digits, increase `onNumberSeconds`. To respond sooner to speech that comes through without punctuation, lower `onNoPunctuationSeconds`. Try one change at a time. The next Apply button restores the default Vapi timers as it switches to LiveKit.
 
 ### 2. Try LiveKit and adjust the wait
 
@@ -201,7 +162,7 @@ End the call and apply LiveKit to the same assistant. LiveKit uses conversationa
 
 Return to the assistant in the Dashboard and start a fresh test call. Repeat **“My policy number is A B one two … three four”** with the same pause, then try **“Okay”** again. Did it wait for the full number? Did the short reply still feel quick?
 
-Now open **Advanced → Start Speaking Plan** in the Dashboard. Add `300 +` in front of the current **Wait Function** to give the caller an extra 300 milliseconds. Publish the change and repeat both phrases in a fresh call. Listen for whether the extra time helps with the number and how it changes the response to “Okay.”
+Now add `300 +` in front of the current `startSpeakingPlan.smartEndpointingPlan.waitFunction` expression to give the caller an extra 300 milliseconds. Save the change and repeat both phrases in a fresh call. Listen for whether the extra time helps with the number and how it changes the response to “Okay.”
 
 ### 3. Let Deepgram Flux detect the end of the turn
 
@@ -256,7 +217,7 @@ Live call control goes the other way. If the claims system returns a reference w
 
 Assistant hooks define an event, optional conditions, and actions to take during a call. Actions can include speaking a message or running a tool. This makes hooks useful for event-driven behavior that should happen predictably, without asking the language model to decide whether to do it.
 
-Idle messages use the `customer.speech.timeout` hook. Its options control the silence timeout and maximum number of prompts, and its actions control what the assistant says. The Dashboard's **Advanced → Messaging** section includes preset messages. For example, Avenford can give Jordan more time to find the paperwork with a prompt after 12 seconds of silence, up to twice per call. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
+Idle messages use the `customer.speech.timeout` hook. Its options control the silence timeout and maximum number of prompts, and its actions control what the assistant says. For example, Avenford can give Jordan more time to find the paperwork with a prompt after 12 seconds of silence, up to twice per call. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
 
 ```json
 {
