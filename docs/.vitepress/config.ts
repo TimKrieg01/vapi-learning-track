@@ -56,6 +56,7 @@ export default defineConfig({
               { text: 'Take a quick Dashboard tour', link: '/chapters/01-platform-core-concepts#take-a-quick-dashboard-tour' },
               { text: 'The platform ontology', link: '/chapters/01-platform-core-concepts#the-platform-ontology' },
               { text: 'What happens during a conversation', link: '/chapters/01-platform-core-concepts#what-happens-during-a-conversation' },
+              { text: 'Saved, overridden, or transient configuration', link: '/chapters/01-platform-core-concepts#saved-overridden-or-transient-configuration' },
               { text: 'Pick the next piece to build', link: '/chapters/01-platform-core-concepts#pick-the-next-piece-to-build' },
             ],
           },
