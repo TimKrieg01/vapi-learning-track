@@ -34,7 +34,7 @@ To help Jordan, the assistant first needs to know what he said. The `transcriber
 
 On a test call, check the transcript for the details Avenford needs, such as street names and policy numbers. If a street name is already wrong in the transcript, start by checking the audio and transcriber settings. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
 
-Here’s the transcriber from the starter. Flux can detect the end of a turn itself, and we’ll let it do that later so you can hear the difference. Its confidence and timeout settings live here under `transcriber`.
+Here’s how to configure Deepgram Flux for English. Flux can detect the end of a turn itself. Set its confidence threshold and timeout under `transcriber`. Later in the chapter, you’ll hear how Flux’s turn detection compares with the other options.
 
 ```json
 {
@@ -61,9 +61,9 @@ Put the system prompt in a message with `role: "system"` under `model.messages`.
 - **Set the role and scope.** Avenford’s assistant takes the initial report for motor or home incidents. It can say what happens next without promising coverage.
 - **Write for a conversation.** Ask one short question at a time. If Jordan already said where it happened, move to the next missing detail. Read back anything he may need to correct.
 - **Give it a path through the call.** Establish what happened, collect the details relevant to the type of claim, then summarize. Show how to recover if it mishears the caller or can’t help.
-- **Make the boundaries concrete.** Use fictional details in this walkthrough. Don’t ask for payment details or government IDs. The starter can summarize a report, but it has no tool to file one.
+- **Make the boundaries concrete.** Use fictional details in this walkthrough. Don’t ask for payment details or government IDs. If the assistant can only summarize a report, tell it to leave the caller with a summary and explain what happens next.
 
-Here’s a shortened version of what those instructions could look like in the configuration. The Apply button below uses the fuller starter prompt.
+Here’s how a short version of Avenford’s intake prompt fits into `model.messages`.
 
 ```json
 {
@@ -86,9 +86,9 @@ When you connect your claims system in Chapter 3, you can reference saved tools 
 
 The LLM’s reply is text. The `voice` configuration tells Vapi how to turn that text into speech. You can choose one of Vapi’s own voices or use a provider such as Cartesia or ElevenLabs. Set the provider and `voiceId`, plus a synthesis model if your provider requires one. Before settling on a voice, listen to how it handles Avenford’s greeting, a policy number, and a summary of the incident. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
 
-The starter uses Vapi’s Elliot voice at normal speed. If the summary sounds rushed, try slowing down a voice that supports `speed`. Some providers also offer model-specific controls for how the reply sounds, such as speaking style or stability. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
+For a voice that supports `speed`, start at its normal rate and listen to a sample reply. If the summary sounds rushed, try slowing it down. Some providers also offer model-specific controls for how the reply sounds, such as speaking style or stability. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
 
-To tune how the voice pronounces a name, use `voice.chunkPlan.formatPlan.replacements` to change the text sent to the voice provider. The starter’s rule matches the whole word “Avenford,” ignoring case, and sends “Ay-ven-ford” for synthesis. [Voice formatting plan](https://docs.vapi.ai/assistants/voice-formatting-plan)
+To tune how the voice pronounces a name, use `voice.chunkPlan.formatPlan.replacements` to change the text sent to the voice provider. With Vapi’s Elliot voice, for example, you can match the whole word “Avenford,” ignoring case, and send “Ay-ven-ford” for synthesis. [Voice formatting plan](https://docs.vapi.ai/assistants/voice-formatting-plan)
 
 ```json
 {
@@ -186,13 +186,13 @@ If the lookup is ambiguous or has no match, use a generic greeting and ask for t
 
 #### Pass the values when your app starts the call
 
-Suppose Jordan starts a call from Avenford’s app instead. If the app already has those values, include the same `assistantId` and `assistantOverrides` in the Create Call request alongside your transport. For a WebSocket call, that’s the `transport` object from [Chapter 1’s Create Call example](./01-platform-core-concepts.md#saved-overridden-or-transient-configuration). Vapi fills the same two templates from the request. The starter you’ll apply below uses a fixed greeting while you try the first call without a customer lookup. [Assistant overrides](https://docs.vapi.ai/assistants/assistant-overrides) · [WebSocket transport](https://docs.vapi.ai/calls/websocket-transport)
+Suppose Jordan starts a call from Avenford’s app instead. If the app already has those values, include the same `assistantId` and `assistantOverrides` in the Create Call request alongside your transport. For a WebSocket call, that’s the `transport` object from [Chapter 1’s Create Call example](./01-platform-core-concepts.md#saved-overridden-or-transient-configuration). Vapi fills the same two templates from the request. A fixed greeting works well for your first call. You can add personalized values when you’re ready to connect a customer lookup. [Assistant overrides](https://docs.vapi.ai/assistants/assistant-overrides) · [WebSocket transport](https://docs.vapi.ai/calls/websocket-transport)
 
 ### Speech quality and resilience
 
 Jordan calls from his living room with the TV still on. A newsreader starts talking while he describes the accident. If both voices reach the transcriber clearly, a line from the TV could end up in the transcript. The assistant might then respond to something Jordan never said.
 
-The starter enables Krisp smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi filters the input audio to reduce background voices and noise before transcription so Jordan’s speech is easier to pick out. Vapi also offers experimental Fourier denoising. Try a call with background sound like your callers actually hear, then compare what you said with what appeared in the transcript. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
+To keep the newsreader’s voice out of the conversation, Vapi can use Krisp smart denoising. Set `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled` to `true` to enable it explicitly. It reduces background voices and noise in the incoming audio before transcription, so Jordan’s speech is easier to pick out. Vapi also offers experimental Fourier denoising. Try a call with background sound like your callers actually hear, then compare what you said with what appeared in the transcript. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
 
 ### Artifact plan
 
@@ -200,11 +200,11 @@ Before your first call, decide what you’ll want to check afterward. Use `artif
 
 ### Set a few boundaries for the call
 
-Once Jordan confirms the summary, the assistant can explain what happens next and say goodbye. If it should also hang up, add an [End Call tool](https://docs.vapi.ai/tools/hang-up). Set `maxDurationSeconds` if you need a hard limit on call length. When Avenford adds callbacks, check `voicemailDetection` and `voicemailMessage` so an answering machine gets the message you intend. For a flow that asks callers to enter digits, use `keypadInputPlan` to decide when the input is complete. The starter keeps keypad input disabled. [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/create) · [Voicemail detection](https://docs.vapi.ai/calls/voicemail-detection)
+Once Jordan confirms the summary, the assistant can explain what happens next and say goodbye. If it should also hang up, add an [End Call tool](https://docs.vapi.ai/tools/hang-up). Set `maxDurationSeconds` if you need a hard limit on call length. When Avenford adds callbacks, check `voicemailDetection` and `voicemailMessage` so an answering machine gets the message you intend. For a flow that asks callers to enter digits, use `keypadInputPlan` to decide when the input is complete. Leave keypad input off when the assistant only needs spoken answers. [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/create) · [Voicemail detection](https://docs.vapi.ai/calls/voicemail-detection)
 
 ### Create your first assistant
 
-Let’s create the **Avenford FNOL assistant**. It handles the first notice of loss (FNOL) conversation for a fictional motor or home claim. It asks what happened and summarizes what it heard. This starter has no tools attached, so it can practice intake without filing a claim or looking up a policy.
+Let’s create the **Avenford FNOL assistant**. It handles the first notice of loss (FNOL) conversation for a fictional motor or home claim. It asks what happened and summarizes what it heard. This first version has no tools attached. You can practice the intake conversation before adding policy lookup or claim filing.
 
 If this is your first Apply, follow [Getting started](../getting-started.md) to connect your organization first.
 
