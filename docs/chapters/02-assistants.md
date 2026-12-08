@@ -119,7 +119,7 @@ If the primary voice fails, Vapi can try a backup from `voice.fallbackPlan.voice
 
 ### First message and first-message mode
 
-Picture what Jordan hears when the call connects. Avenford can give every caller the same greeting and open with a question. Put the wording in `firstMessage` and set `firstMessageMode` to `assistant-speaks-first` to play it at the start of the call.
+The first thing Jordan hears can be the same greeting and opening question Avenford uses for every caller. Put the wording in `firstMessage` and set `firstMessageMode` to `assistant-speaks-first` to play it at the start of the call.
 
 ```json
 {
@@ -190,7 +190,7 @@ Suppose Jordan starts a call from Avenford’s app instead. If the app already h
 
 ### Speech quality and resilience
 
-Picture Jordan calling from the living room after getting home. The TV is still on, and a newsreader starts talking while Jordan describes the accident. If both voices reach the transcriber clearly, a line from the TV could end up in the transcript. The assistant might then respond to something Jordan never said.
+Jordan calls from his living room with the TV still on. A newsreader starts talking while he describes the accident. If both voices reach the transcriber clearly, a line from the TV could end up in the transcript. The assistant might then respond to something Jordan never said.
 
 The starter enables Krisp smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi filters the input audio to reduce background voices and noise before transcription so Jordan’s speech is easier to pick out. Vapi also offers experimental Fourier denoising. Try a call with background sound like your callers actually hear, then compare what you said with what appeared in the transcript. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
 
@@ -327,7 +327,7 @@ Think about how you’d react to “Hold on” versus a quick “uh-huh.” Put 
 
 ### Assistant speech in conversation history
 
-Picture Jordan cutting in just after “I found your claim.” The model had also written “Your reference is CL-4821,” but that part hadn’t played yet. Should the next turn see the reply as written or as heard?
+Jordan cuts in just after the assistant says, “I found your claim.” The model had also written “Your reference is CL-4821,” but that part hadn’t played yet. Should the next turn see the reply as written or as heard?
 
 By default, `modelOutputInMessagesEnabled` is `false`, so the cascaded pipeline uses a transcript of the assistant’s audio. That better reflects what Jordan heard. Set it to `true` to keep the exact generated wording and avoid speech recognition errors in the history. In that case, the next turn can see the full reply, including the reference that never played. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
@@ -399,7 +399,7 @@ Use `triggerResponseEnabled: true` when you want the assistant to respond right 
 
 ## Assistant hooks
 
-Picture Jordan setting the phone down to look for paperwork. Avenford can give him time to search and then ask if he’s still there. A **hook** lets you define the event, any conditions, and what Vapi should do when it occurs. For this call, use `customer.speech.timeout` to speak a prompt after 12 seconds of silence, up to twice. A hook can also run a tool without waiting for the model to make that decision. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
+If Jordan sets the phone down to look for paperwork, the assistant can give him time to search before asking if he’s still there. A **hook** lets you define the event, any conditions, and what Vapi should do when it occurs. For this call, use `customer.speech.timeout` to speak a prompt after 12 seconds of silence, up to twice. A hook can also run a tool without waiting for the model to make that decision. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
 
 ```json
 {
