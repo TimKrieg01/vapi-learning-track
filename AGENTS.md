@@ -12,6 +12,8 @@ Add subchapters where they help readers scan or jump through a chapter. Link the
 
 Write like a teammate walking a reader through their first build. Use plain language, short paragraphs, and concrete details the reader can picture or try. Keep API field names precise and explain what they change in the conversation.
 
+Write from inside Vapi. This is a learning track published by Vapi, and the teammate guiding the reader works here. Speak directly about our product, plans, and support. Say “You’ll get $5 in starter credits” instead of “Vapi currently lists $5 in starter credits.” Use “we” or “our” where it sounds natural. Keep “Vapi” when it makes clear which system performs an action, especially alongside a provider or the reader’s backend.
+
 Ease into examples with a natural setup that fits the moment. “Imagine the assistant asks for a policy number” can set the scene by itself. When comparing two approaches, carry the same scene forward with a transition like “Now replay that call with a detector that can use context.” Vary the phrasing so each setup serves the story. A brief note is enough when a diagram simplifies timing or an outcome depends on the call.
 
 Teach the first implementation through Jordan’s call at Avenford. When you introduce a capability, show why the call needs it, which options matter, what configuration to start with, and what to check on a test call. Verify API shapes and behavior against Vapi’s guides and API reference. Use links for provider-specific options and deeper reference material.

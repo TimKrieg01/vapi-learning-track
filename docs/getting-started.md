@@ -6,7 +6,7 @@ Before we follow Jordan’s call, sign in to Vapi. You’ll use the same organiz
 
 Open the [Vapi Dashboard](https://dashboard.vapi.ai) and sign up for a free account or sign in. Vapi creates an organization for you when you sign up. If you already have an organization, you can use it for the walkthrough. Use fictional caller details throughout.
 
-Vapi currently lists **$5 in starter credits** for new accounts. That gives you room to make short test calls as you build. If you run out of credits or can’t access something you need for the walkthrough, reach out to your Vapi contact or [Vapi Support](https://docs.vapi.ai/support). If you need help choosing a plan or setting up an EU organization, [contact Vapi Sales](https://vapi.ai/sales). [Vapi pricing](https://vapi.ai/pricing)
+When you sign up for a new account, you’ll get **$5 in starter credits**. That should give you plenty of room to try the calls as you build. If you run out of credits or get stuck on setup, reach out to your contact here at Vapi or [get in touch with Support](https://docs.vapi.ai/support). If you need help choosing a plan or setting up an EU organization, [talk to our Sales team](https://vapi.ai/sales). [Pricing](https://vapi.ai/pricing)
 
 ## Connect the learning track
 

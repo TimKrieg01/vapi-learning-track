@@ -4,7 +4,7 @@ So far, you’ve played Jordan through **Talk** in the browser. Now give Jordan 
 
 ## Connect a number to the assistant
 
-For an inbound test, create a Vapi number in the Dashboard. Free Vapi numbers use US area codes and support inbound calling. If you already have an appropriate number or need a different calling setup, import one from a supported provider such as Twilio or Telnyx, or connect a SIP trunk. Vapi handles the voice agent pipeline, and your phone provider or trunk handles the phone network connection. [Phone calling](https://docs.vapi.ai/phone-calling) · [Create Phone Number](https://docs.vapi.ai/api-reference/phone-numbers/create)
+For an inbound test, create a number in the Dashboard. Our free numbers use US area codes and support inbound calling. If you already have an appropriate number or need a different calling setup, import one from a supported provider such as Twilio or Telnyx, or connect a SIP trunk. We handle the voice agent pipeline. Your phone provider or trunk handles the phone network connection. [Phone calling](https://docs.vapi.ai/phone-calling) · [Create Phone Number](https://docs.vapi.ai/api-reference/phone-numbers/create)
 
 Pick the assistant or squad you want to answer under **Inbound Settings**. If you’re configuring the number from your backend, the request below is an example of assigning the saved assistant with `PATCH /phone-number/{id}`. For a squad, choose `squadId` in place of `assistantId` so its entry member answers.
 
