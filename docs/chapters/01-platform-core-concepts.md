@@ -99,6 +99,10 @@ For an assistant configured to speak that fixed greeting first, Jordan hears the
 
 When you build your own transient assistant, include the settings it needs to run, such as the transcriber and voice you want it to use. Chapter 2 shows how those pieces fit together. [Transient and saved configurations](https://docs.vapi.ai/assistants/concepts/transient-vs-permanent-configurations)
 
+Look under **Assistants**, **Squads**, or **Tools** in the Dashboard and you’ll see the reusable resources saved in your organization. After Jordan’s call with a different greeting, the saved assistant still shows its standard greeting. If you send the assistant inline, it runs for that call and leaves no reusable assistant to open or edit afterward. To see which greeting Jordan actually heard, open the call under **Logs → Calls** and check the available transcript or recording. [Call logs](https://docs.vapi.ai/observability/logs/call-logs)
+
+The same distinction applies to testing. If you supply a Simulation’s scenario and tester inline, look in the run history afterward for the result. The inline configuration doesn’t become a saved Simulation you can select for a future run. [Advanced Simulations](https://docs.vapi.ai/observability/simulations-advanced)
+
 Here’s how those choices fit into call setup. The inbound webhook response can supply an ID, an ID with overrides, or an inline configuration. When a number already points to a saved assistant or squad, Vapi can use that route directly.
 
 ```mermaid
