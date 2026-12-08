@@ -1,6 +1,6 @@
 # Chapter 3: Tools
 
-Jordan asks, “Can you check my claim?” The model can understand the question. To look up the answer, give it a tool. The tool’s name, description, and input schema help the model decide when to call it and what to send. Vapi then runs the built-in action, makes an HTTP request, or dispatches the call to your application. Attach a saved tool with `model.toolIds`, or define one inline in `model.tools`. [Tools overview](https://docs.vapi.ai/tools/)
+Jordan asks, “Can you check my claim?” The model can understand the question. To look up the answer, give it a tool. The tool’s name, description, and input schema help the model decide when to call it and what to send. Vapi then runs the built-in action, makes an HTTP request, or dispatches the call to your application. Reference a saved tool by ID in `model.toolIds`, or define a transient tool inline in `model.tools`. [Tools overview](https://docs.vapi.ai/tools/)
 
 Let’s give Avenford’s assistant a way to look up an existing claim or take a new one. Before it goes ahead, it needs Avenford’s backend to verify the caller. You’ll reuse that same decision when you build a handoff in Chapter 4.
 

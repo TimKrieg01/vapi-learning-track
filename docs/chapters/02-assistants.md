@@ -80,7 +80,7 @@ Here’s a shortened version of what those instructions could look like in the c
 }
 ```
 
-When you connect your claims system in Chapter 3, you can attach saved tools with `model.toolIds` or define them in `model.tools`. Use the prompt to explain when to call them and what to do if they fail. As the workflow grows, give the prompt clear sections for role, spoken style, guardrails, caller context, workflow, and a few representative exchanges. [Voice AI prompting guide](https://docs.vapi.ai/prompting-guide) · [Chapter 3: Tools](./03-tools.md)
+When you connect your claims system in Chapter 3, you can reference saved tools by ID in `model.toolIds` or define transient tools inline in `model.tools`. Use the prompt to explain when to call them and what to do if they fail. As the workflow grows, give the prompt clear sections for role, spoken style, guardrails, caller context, workflow, and a few representative exchanges. [Voice AI prompting guide](https://docs.vapi.ai/prompting-guide) · [Chapter 3: Tools](./03-tools.md)
 
 ### Choose how the reply sounds
 
