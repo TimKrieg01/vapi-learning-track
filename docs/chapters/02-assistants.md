@@ -30,7 +30,7 @@ Let’s build the assistant in the order Jordan will experience it. First it nee
 
 ### Start with what Jordan says
 
-The `transcriber` turns audio into text. Start with a provider and model that support your callers’ languages, then listen for the things that matter in your workflow. For Avenford, that’s street names, policy numbers, and short replies like “yes.” Deepgram, AssemblyAI, and Soniox are a few options. Depending on the model, you can configure a language, use multilingual recognition, or supply vocabulary hints. Check the actual transcript before trying to fix a misunderstood word in the prompt. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
+Jordan says where the accident happened. If the street name comes through wrong, the assistant starts with the wrong information. The `transcriber` turns Jordan’s audio into text for the model. You can choose a transcription provider such as Deepgram, AssemblyAI, or Soniox. Start with a model that supports your callers’ languages. Depending on the model, you can choose a language, use multilingual recognition, or add vocabulary hints. In a test call, check whether the transcript gets street names, policy numbers, and quick replies like “yes” right before you try to fix a misunderstanding in the prompt. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
 
 Here’s the transcriber from the starter. Flux can detect the end of a turn itself, and we’ll let it do that later so you can hear the difference. Its confidence and timeout settings live here under `transcriber`.
 
@@ -46,11 +46,11 @@ Here’s the transcriber from the starter. Flux can detect the end of a turn its
 }
 ```
 
-If transcription stops during a call, Vapi can try the backup configurations you place in `transcriber.fallbackPlan.transcribers`, in the order you list them. If you also enable `fallbackPlan.autoFallback.enabled`, Vapi can choose an alternative after those backups are exhausted. Pick explicit backups if you need to control which providers handle the audio. Give them the language your caller needs, and test the next turn after a switch. Audio sent to the failed connection isn’t replayed, and Flux’s native turn detection won’t carry over to another transcriber. [Transcriber fallbacks](https://docs.vapi.ai/customization/transcriber-fallback-plan)
+If the transcriber disconnects halfway through Jordan’s description, a backup can help the call carry on. List the configurations you want Vapi to try in `transcriber.fallbackPlan.transcribers`, in order. If you enable `fallbackPlan.autoFallback.enabled`, Vapi can choose an alternative after those backups are exhausted. Pick explicit backups when you need to control which providers handle the audio. Test the next turn after a switch. The backup gets new audio from the point it connects, so Jordan may need to repeat a detail. If the replacement lacks Flux’s native turn detection, the turn timing can change too. [Transcriber fallbacks](https://docs.vapi.ai/customization/transcriber-fallback-plan)
 
 ### Give the model a job
 
-Once Jordan’s words are available, the `model` uses them to decide what to say or do. Choose a provider and model that can follow your workflow and handle the tools you plan to add. Compare them on the same calls. Can the model accept a correction, avoid asking twice, and recover when it’s missing a detail? Then listen for how long it takes to answer and check the cost. Settings such as `maxTokens` and `temperature` are model dependent. Start with a clear prompt before adjusting them. [Model providers](https://docs.vapi.ai/providers/model/overview) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+Suppose Jordan gives the location and then corrects it. The assistant should use the new location and move on to the next missing detail. The `model` reads the conversation and decides what to say or do. When you compare models, replay that same correction and see whether each one follows it without asking Jordan to start over. Then check response time, cost, and support for the tools you’ll add later. Start with a clear prompt before tuning model-specific settings such as `maxTokens` and `temperature`. [Model providers](https://docs.vapi.ai/providers/model/overview) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
 Put the system prompt in a message with `role: "system"` under `model.messages`. Think of it as the instructions you’d give a new colleague before their first shift:
 
@@ -80,11 +80,11 @@ When you connect your claims system in Chapter 3, you can attach saved tools wit
 
 ### Choose how the reply sounds
 
-The `voice` turns the reply into speech. Start with a provider and `voiceId`. Some providers also ask for a synthesis model. Vapi Voice, Cartesia, and ElevenLabs are examples. Listen to the same greeting, a policy number, and an explanation of what happens next. A voice that sounds good in a short preview may read names or digits differently in a real call. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
+When the assistant reads Jordan’s details back, the reply needs to be easy to follow over the phone. The `voice` turns the reply into speech. You can choose one of Vapi’s own voices or use a provider such as Cartesia or ElevenLabs. Set the provider and `voiceId`, plus a synthesis model if your provider requires one. Listen to how the same voice handles a greeting, a policy number, and the next steps before settling on it. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
 
-The starter uses Vapi Voice’s Elliot at its normal speed. If Jordan finds the summary rushed, try a slightly slower rate on a voice that supports `speed`. Prosody is the rhythm, emphasis, and intonation of speech. Some providers expose controls for it through style, stability, or other model-specific settings. Avenford’s starter also uses `voice.chunkPlan.formatPlan.replacements` to help the voice pronounce the company name. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
+The starter uses Vapi’s Elliot voice at normal speed. If the summary sounds rushed, try slowing down a voice that supports `speed`. Some providers also offer model-specific controls for how the reply sounds, such as speaking style or stability. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
 
-Here’s the core voice configuration from the starter. Its pronunciation rules sit alongside these fields under `voice`.
+Now listen to the company name in the greeting. If it comes out wrong, use `voice.chunkPlan.formatPlan.replacements` to change the text sent to the voice provider. Here’s the rule from the starter that matches the whole word “Avenford,” ignoring case, and sends “Ay-ven-ford” for synthesis. [Voice formatting plan](https://docs.vapi.ai/assistants/voice-formatting-plan)
 
 ```json
 {
@@ -92,51 +92,103 @@ Here’s the core voice configuration from the starter. Its pronunciation rules 
     "provider": "vapi",
     "voiceId": "Elliot",
     "version": 2,
-    "speed": 1
+    "speed": 1,
+    "chunkPlan": {
+      "enabled": true,
+      "formatPlan": {
+        "enabled": true,
+        "replacements": [
+          {
+            "type": "regex",
+            "regex": "\\bAvenford\\b",
+            "value": "Ay-ven-ford",
+            "options": [{ "type": "ignore-case", "enabled": true }]
+          }
+        ]
+      }
+    }
   }
 }
 ```
 
-Pick a backup under `voice.fallbackPlan.voices` if you want Vapi to try another voice when the primary fails. Use a voice that fits the same language and test how the switch sounds. A backup from another provider can help when the primary provider has an outage. Some failures can still end the call. [Voice fallbacks](https://docs.vapi.ai/voice-fallback-plan)
+If the voice provider goes quiet while the assistant is helping Jordan, Vapi can try a backup from `voice.fallbackPlan.voices`. Choose a voice that speaks the same language and listen to how the switch sounds. Using another provider can help during an outage, though some failures can still end the call. [Voice fallbacks](https://docs.vapi.ai/voice-fallback-plan)
 
 ### First message and first-message mode
 
-Want the assistant to greet the caller as soon as the call connects? Put the greeting in `firstMessage` and set `firstMessageMode` to `assistant-speaks-first`.
+Picture what Jordan hears when the call connects. Avenford can give every caller the same greeting and open with a question. Put the wording in `firstMessage` and set `firstMessageMode` to `assistant-speaks-first` to play it at the start of the call.
 
 ```json
 {
-  "firstMessage": "Thanks for calling. How can I help?",
+  "firstMessage": "Thanks for calling Avenford Insurance. What happened?",
   "firstMessageMode": "assistant-speaks-first"
 }
 ```
 
-If you’d rather hear the caller first, use `assistant-waits-for-user`. To have the assistant open the call with a line it generates from the context, use `assistant-speaks-first-with-model-generated-message`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+If Jordan should speak first, choose `assistant-waits-for-user`. If the assistant should speak first and generate an opening that fits the context, choose `assistant-speaks-first-with-model-generated-message`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
-Want to let someone cut in during the greeting? Set `firstMessageInterruptionsEnabled`. For the turns after that, use `stopSpeakingPlan`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+Jordan might start explaining what happened before the greeting finishes. Set `firstMessageInterruptionsEnabled` to `true` if the assistant should let them cut in. Later interruptions are handled by `stopSpeakingPlan`, which you’ll try after the first call. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
 ### Liquid variables
 
-Suppose Avenford wants the same assistant to greet each caller by name. A Liquid template fills in the name from the values available on that call.
+Suppose Avenford can look up a caller before the assistant speaks. The greeting could say “Hi Jordan,” and the prompt could already have a candidate policy number so the assistant knows which record to verify. **Liquid variables** are placeholders that Vapi fills with values for that call. You can use them in both `firstMessage` and the system message in `model.messages`.
 
-```liquid
-Hello, {{ firstName }}.
-```
-
-To make that greeting say “Hello, Jordan,” pass Jordan’s name in `assistantOverrides.variableValues` when you start the call with the saved assistant.
+Here are the two parts of the saved assistant configuration that use those values. Keep the rest of the model settings and the intake instructions from your assistant.
 
 ```json
 {
-  "assistantOverrides": {
-    "variableValues": { "firstName": "Jordan" }
+  "firstMessage": "Hi {{ firstName }}, thanks for calling Avenford. What happened?",
+  "model": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Help the caller report an incident. The account lookup found candidate policy {{ policyNumber }}. Follow the caller verification flow before discussing any policy details."
+      }
+    ]
   }
 }
 ```
 
-If Jordan calls in and your server chooses who answers, the same variables can come back in the `assistant-request` response alongside the assistant selection. [Dynamic variables](https://docs.vapi.ai/assistants/dynamic-variables#using-dynamic-variables-in-a-phone-call) · [Chapter 5: Phone numbers and telephony](./05-phone-numbers-and-telephony.md)
+#### Look up the values on an inbound call
+
+Back in [Chapter 1](./01-platform-core-concepts.md#what-happens-during-a-conversation), you saw how a phone number can ask your server which assistant should answer. Imagine Jordan dials Avenford’s claims line. The line uses dynamic routing, so Vapi sends an `assistant-request` webhook to Avenford’s server. The server recognizes that this is the claims line, chooses the saved FNOL assistant, and uses the caller’s number to look for a match in Avenford’s customer records.
+
+The diagram follows that lookup from the incoming call to the two places where Vapi fills in the assistant’s configuration.
+
+```mermaid
+flowchart TD
+  Caller[Jordan dials the claims line] --> Webhook[Vapi sends assistant-request to Avenford]
+  Webhook --> Server[Avenford chooses the FNOL assistant]
+  Server --> Lookup[Look up caller number in customer records]
+  Lookup --> Reply[Return assistantId and variableValues]
+  Reply --> Greeting[Fill firstName in the greeting]
+  Reply --> Prompt[Fill policyNumber in the system prompt]
+```
+
+For a match with the fictional policy `AB1234`, the server could return the following response. The `assistantId` selects the saved assistant. The two values under `assistantOverrides.variableValues` fill the placeholders for this call.
+
+```json
+{
+  "assistantId": "YOUR_AVENFORD_ASSISTANT_ID",
+  "assistantOverrides": {
+    "variableValues": {
+      "firstName": "Jordan",
+      "policyNumber": "AB1234"
+    }
+  }
+}
+```
+
+If the lookup is ambiguous or has no match, use a generic greeting and ask for the information you need. A match on the caller’s number gives you a candidate record. Verify Jordan’s identity before using it to share protected details or take an action. [Dynamic variables](https://docs.vapi.ai/assistants/dynamic-variables#using-dynamic-variables-in-a-phone-call) · [Chapter 5: Phone numbers and telephony](./05-phone-numbers-and-telephony.md#choose-who-answers-when-the-call-arrives)
+
+#### Pass the values when your app starts the call
+
+Suppose Jordan starts a call from Avenford’s app instead. If the app already has those values, include the same `assistantId` and `assistantOverrides` in the Create Call request alongside your transport. For a WebSocket call, that’s the `transport` object from [Chapter 1’s Create Call example](./01-platform-core-concepts.md#saved-overridden-or-transient-configuration). Vapi fills the same two templates from the request. The starter you’ll apply below uses a fixed greeting while you try the first call without a customer lookup. [Assistant overrides](https://docs.vapi.ai/assistants/assistant-overrides) · [WebSocket transport](https://docs.vapi.ai/calls/websocket-transport)
 
 ### Speech quality and resilience
 
-Picture Jordan calling from a busy road. The transcriber needs to hear their account over the traffic. The starter enables smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi uses Krisp for smart denoising. You can also configure Fourier denoising if you need more control. Start by comparing the audio and transcript with noise similar to what your callers actually hear. Denoising helps with noisy input. A provider fallback helps when a voice or transcriber fails. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
+Picture Jordan calling from the living room after getting home. The TV is still on, and a newsreader starts talking while Jordan describes the accident. If both voices reach the transcriber clearly, a line from the TV could end up in the transcript. The assistant might then respond to something Jordan never said.
+
+The starter enables Krisp smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi filters the input audio to reduce background voices and noise before transcription so Jordan’s speech is easier to pick out. Vapi also offers experimental Fourier denoising. Try a call with background sound like your callers actually hear, then compare what you said with what appeared in the transcript. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
 
 ### Artifact plan
 
@@ -144,7 +196,7 @@ Before your first call, decide what you’ll want to check afterward. Use `artif
 
 ### Set a few boundaries for the call
 
-For the first browser call, you can leave most call settings alone. Revisit them when you know what should happen outside the happy path. Use `maxDurationSeconds` for a hard limit on call length. Plan a closing line for the normal end of intake, and add an [End Call tool](https://docs.vapi.ai/tools/hang-up) when the assistant needs to hang up itself. For outbound callbacks, check `voicemailDetection` and `voicemailMessage` so an answering machine gets the message you intend. If your flow asks callers to enter digits, look at `keypadInputPlan` and decide when the input is complete. Avenford’s starter keeps keypad input disabled. [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/create) · [Voicemail detection](https://docs.vapi.ai/calls/voicemail-detection)
+Once Jordan confirms the summary, the assistant can explain what happens next and say goodbye. If it should also hang up, add an [End Call tool](https://docs.vapi.ai/tools/hang-up). Set `maxDurationSeconds` if you need a hard limit on call length. When Avenford adds callbacks, check `voicemailDetection` and `voicemailMessage` so an answering machine gets the message you intend. For a flow that asks callers to enter digits, use `keypadInputPlan` to decide when the input is complete. The starter keeps keypad input disabled. [Assistant configuration](https://docs.vapi.ai/api-reference/assistants/create) · [Voicemail detection](https://docs.vapi.ai/calls/voicemail-detection)
 
 ### Create your first assistant
 
@@ -166,7 +218,7 @@ You’ve just put the whole conversation together. If the assistant jumped in du
 
 ### Turn-taking with a fixed silence timer
 
-Imagine an assistant asks, “Ready to continue?” The caller says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of each turn and sends the transcript to the LLM. That works for “Okay.” What happens when the caller pauses to find the next few digits?
+Imagine Avenford’s assistant asks Jordan, “Ready to continue?” Jordan says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of each turn and sends the transcript to the LLM. That works for “Okay.” What happens when Jordan pauses to find the next few digits?
 
 ![Caller and assistant timeline. The fixed timer ends the policy number turn before the final two digits.](/diagrams/fixed-silence-endpointing.svg)
 
@@ -252,7 +304,7 @@ Suppose Avenford needs a longer pause whenever a policy number is still incomple
 
 ### Interruption detection
 
-So far you’ve been deciding when the assistant should start speaking. What if the caller needs to jump in once it’s talking? Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while the caller continues. The `user-interrupted` event can identify the interrupted LLM turn. If you need to verify that the upstream request was canceled, check with your model provider separately. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
+Suppose the assistant reads back the accident location and Jordan cuts in to correct the street name. The assistant needs to stop and give Jordan the floor. Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while Jordan continues. The `user-interrupted` event can identify the interrupted LLM turn. If you need to verify that the upstream request was canceled, check with your model provider separately. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
 
 A caller can also resume **before the assistant starts speaking**. Deepgram Flux has an optional early-generation flow where `EagerEndOfTurn` lets an integration start preparing a reply and `TurnResumed` signals that it should discard the draft and keep listening. That behavior depends on how the integration handles the events. [Deepgram’s eager end-of-turn guide](https://developers.deepgram.com/docs/flux/voice-agent-eager-eot)
 
@@ -271,9 +323,9 @@ Think about how you’d react to “Hold on” versus a quick “uh-huh.” Put 
 
 ### Assistant speech in conversation history
 
-When the next model turn looks back, what version of the assistant’s reply should it see? By default, `modelOutputInMessagesEnabled` is `false`, so the cascaded pipeline uses a transcript of the assistant’s audio. Set it to `true` for the text the model generated. That keeps the exact wording and avoids speech recognition errors. The audio transcript is closer to what actually played if the caller cut in. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+Picture Jordan cutting in just after “I found your claim.” The model had also written “Your reference is CL-4821,” but that part hadn’t played yet. Should the next turn see the reply as written or as heard?
 
-Picture the caller cutting in just after “I found your claim.” The model had also written “Your reference is CL-4821.” With the default, the next turn sees what the caller actually heard. With generated text in the history, the next turn can see the full reply, including the reference that never played.
+By default, `modelOutputInMessagesEnabled` is `false`, so the cascaded pipeline uses a transcript of the assistant’s audio. That better reflects what Jordan heard. Set it to `true` to keep the exact generated wording and avoid speech recognition errors in the history. In that case, the next turn can see the full reply, including the reference that never played. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
 ## Compliance and input safety
 
@@ -343,9 +395,7 @@ Use `triggerResponseEnabled: true` when you want the assistant to respond right 
 
 ## Assistant hooks
 
-Sometimes you know exactly what should happen when an event occurs. Give the assistant a hook with an event, any conditions you need, and the actions to run. You can have it speak a message or run a tool without waiting for the model to make that decision.
-
-Picture Jordan setting the phone down to look for paperwork. After 12 seconds of silence, Avenford could ask if they’re still there and do that up to twice. Use `customer.speech.timeout` to choose when to prompt, how often, and what to say. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
+Picture Jordan setting the phone down to look for paperwork. Avenford can give them time to search and then ask if they’re still there. A **hook** lets you define the event, any conditions, and what Vapi should do when it occurs. For this call, use `customer.speech.timeout` to speak a prompt after 12 seconds of silence, up to twice. A hook can also run a tool without waiting for the model to make that decision. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
 
 ```json
 {
