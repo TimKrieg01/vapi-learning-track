@@ -71,7 +71,8 @@ function clearValue(value: unknown): unknown {
 
 function diff(current: unknown, target: unknown, path: string): unknown {
   if (same(current, target, path)) return undefined
-  if (path === 'startSpeakingPlan.smartEndpointingPlan') return target ?? clearValue(current)
+  // A partial startSpeakingPlan can drop the endpointing provider from the saved plan.
+  if (path === 'startSpeakingPlan') return target ?? clearValue(current)
   if (Array.isArray(target) || Array.isArray(current)) return target ?? clearValue(current)
   if (target && typeof target === 'object' && current && typeof current === 'object') {
     const result: Record<string, unknown> = {}
