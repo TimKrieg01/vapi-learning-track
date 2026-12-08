@@ -282,7 +282,19 @@ Now exaggerate the waits so you can hear exactly what the timers do. Keep Vapi e
 
 Make a fresh test call. Repeat the policy number with the same pause after “two,” then give a quick **“Okay”** on another turn. Did the extra wait give you time to finish the number? How long did it take to get a reply to “Okay”? Compare both with your first call and notice when the silence starts to feel unnatural.
 
-To see which part of that delay comes from endpointing, open **Logs → Calls**. If detailed pipeline logs are available, compare the last relevant transcript update with the start of the model turn. Check whether the transcript ended in a number, with punctuation, or without it. The audible reply comes later because the model still needs to generate it and the voice provider needs to turn it into audio. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+#### Follow one turn in the call logs
+
+Open **Logs → Calls** in the Dashboard, select your latest test call, then open its **Logs** tab. If detailed pipeline logs are available, find one turn where you finished a short sentence. Look for these three entries from the same turn. Here’s what they looked like in a test with a punctuated transcript. [Call logs](https://docs.vapi.ai/observability/logs/call-logs)
+
+| Time | Category | Message |
+| --- | --- | --- |
+| 11:23:41.529 | Transcriber | `Deepgram flux final transcript` |
+| 11:23:41.529 | Transcriber | `EndOfTurn` |
+| 11:23:44.532 | Pipeline | `Endpointing triggered` |
+
+Deepgram Flux finalized the transcript and reported `EndOfTurn` at the same time. Vapi received that signal, but this exercise sets `smartEndpointingPlan.provider` to `"vapi"`, so the transcript rules decide when to end the turn. **Endpointing triggered** comes **3.003 seconds** after the final transcript, about the three seconds configured for punctuation. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+
+Find the same entries for the policy number. When the number rule matches, expect roughly **2 seconds**. When the punctuation or no-punctuation rule matches, expect roughly **3 seconds**. A few milliseconds of difference are normal. Measure to **Endpointing triggered** to see the timer’s effect. The reply you hear also includes the time to generate and synthesize it. [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
 With heuristics, you tune each timer to balance two things: giving callers time to finish and responding quickly when they’re done. LiveKit uses the transcript’s context to estimate whether a short reply is complete or a longer thought is still in progress. That gives it a way to make different decisions for “Okay” and a half-read policy number. The next Apply button restores the default Vapi timers as it switches to LiveKit.
 
@@ -303,6 +315,8 @@ For the last call, let the transcriber make the decision. End the call and apply
 <AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Deepgram Flux endpointing" :requires-starter="true" />
 
 Go back to the Dashboard and start a new test call. Repeat the policy number and the quick **“Okay”** at the same pace. Compare where the assistant starts responding in each call. If all three handle the number, try a slightly longer pause in each configuration and see where the behavior starts to differ.
+
+Open this call’s **Logs** tab and find another `EndOfTurn`. This time Vapi can use Flux’s signal to end the turn. Compare the gap to **Endpointing triggered** with the three-second gap from the long-wait exercise. That fixed timer is gone, so the model can start as soon as Flux signals that the caller is done.
 
 ### 4. Use your own endpointing server
 
