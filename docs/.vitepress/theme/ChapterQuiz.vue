@@ -43,7 +43,9 @@ async function nextQuestion() {
       <button v-if="!submitted" type="submit" :disabled="selected === null">Submit answer</button>
       <template v-else>
         <p ref="feedback" class="feedback" tabindex="-1">
-          <strong>{{ selected === question.answer ? 'Correct.' : 'Incorrect.' }}</strong>
+          <strong :class="selected === question.answer ? 'correct' : 'incorrect'">
+            {{ selected === question.answer ? 'Correct.' : 'Incorrect.' }}
+          </strong>
           {{ question.explanation }}
         </p>
         <button type="button" @click="nextQuestion">
@@ -123,6 +125,14 @@ button:disabled {
 
 .chapter-quiz .feedback {
   margin: 0.75rem 0 0;
+}
+
+.feedback .correct {
+  color: var(--vp-c-green-1);
+}
+
+.feedback .incorrect {
+  color: var(--vp-c-red-1);
 }
 
 .chapter-quiz > p {
