@@ -1,0 +1,37 @@
+{
+  "resourceKey": "learning-track.apply-practice",
+  "name": "Learning Track Apply Practice",
+  "managedFields": [
+    "name",
+    "firstMessage",
+    "firstMessageMode",
+    "transcriber",
+    "model",
+    "voice"
+  ],
+  "assistant": {
+    "name": "Learning Track Apply Practice",
+    "firstMessage": "Hi! I’m your practice assistant. Say hello to check that I can hear you.",
+    "firstMessageMode": "assistant-speaks-first",
+    "transcriber": {
+      "provider": "deepgram",
+      "model": "nova-3",
+      "language": "en"
+    },
+    "model": {
+      "provider": "openai",
+      "model": "gpt-5.6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a practice assistant for the Vapi Learning Track. Reply to the caller in one short sentence to confirm you heard them. Do not ask for personal information."
+        }
+      ]
+    },
+    "voice": {
+      "provider": "vapi",
+      "voiceId": "Elliot",
+      "version": 2
+    }
+  }
+}

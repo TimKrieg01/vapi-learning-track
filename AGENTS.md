@@ -16,6 +16,8 @@ Write as a teammate at Vapi guiding the reader. State offers and instructions di
 
 Ease into examples with a natural setup that fits the moment. “Imagine the assistant asks for a policy number” can set the scene by itself. When comparing two approaches, carry the same scene forward with a transition like “Now replay that call with a detector that can use context.” Vary the phrasing so each setup serves the story. A brief note is enough when a diagram simplifies timing or an outcome depends on the call.
 
+Assume the reader is new to Vapi and may open a page directly. Introduce a character, configuration, control, or term before you refer to it or ask the reader to use it. Give the shortest setup that explains what it is and why it matters here. Before the first use of an interactive control, show what the reader will see, where the action takes effect, and how to tell it worked.
+
 Teach the first implementation through Jordan’s call at Avenford. When you introduce a capability, show why the call needs it, which options matter, what configuration to start with, and what to check on a test call. Verify API shapes and behavior against Vapi’s guides and API reference. Use links for provider-specific options and deeper reference material.
 
 The full track prepares people to build on Vapi professionally. Expect learners to work through every chapter and encounter all the main capabilities before treating the track as complete. Put **Check your understanding** after the teaching content and before **Further documentation**.
