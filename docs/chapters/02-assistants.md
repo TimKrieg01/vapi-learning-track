@@ -346,20 +346,33 @@ Check which models support your callers’ languages and what you can tune. Then
 
 Suppose the assistant reads back the wrong street name and Jordan cuts in to correct it. Use `stopSpeakingPlan` to configure when the assistant stops speaking and gives him the floor.
 
-Set `numWords` to wait for recognized words, or set it to `0` and use `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while Jordan continues. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process)
+These settings govern interruptions while the assistant is speaking. If the assistant finishes a question and Jordan answers “Okay” while it’s listening, Vapi processes that as normal caller input. The interruption rules don’t filter it out. [Speech configuration](https://docs.vapi.ai/customization/speech-configuration#stop-speaking-plan)
 
-As the assistant reads back the accident details, Jordan might murmur “uh-huh” to show he’s following along. Add that to `acknowledgementPhrases` so the assistant keeps going. If Jordan says “Hold on” to correct something, add that phrase to `interruptionPhrases` so the assistant yields. The setup below waits for two recognized words for other speech and gives Jordan a second to continue after an interruption. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation)
+During the readback, Jordan might say “uh-huh” or “that’s exactly right” just to show he’s following along. Both can go in `acknowledgementPhrases` so the assistant keeps speaking. If he actually wants to take over, “Stop” or “Hold on” can go in `interruptionPhrases`. These phrases interrupt as soon as Vapi recognizes them, even though they fall short of the usual word threshold.
+
+Here’s a configuration you can try. For speech outside those lists, `numWords: 3` means the assistant waits for at least three recognized words before it yields. A quick “Okay” on its own falls below that threshold. For interruptions based on how long the caller has been speaking, set `numWords` to `0` and tune `voiceSeconds`. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation) · [Number of words](https://docs.vapi.ai/customization/voice-pipeline-configuration#number-of-words)
 
 ```json
 {
   "stopSpeakingPlan": {
-    "numWords": 2,
+    "numWords": 3,
     "backoffSeconds": 1,
     "interruptionPhrases": ["stop", "hold on"],
-    "acknowledgementPhrases": ["okay", "uh-huh"]
+    "acknowledgementPhrases": ["uh-huh", "that's exactly right"]
   }
 }
 ```
+
+| What Jordan says during the readback | What the assistant does |
+| --- | --- |
+| “Okay.” | Keeps speaking. One word is below the threshold. |
+| “That’s exactly right.” | Keeps speaking. The acknowledgement matches even though it has three words. |
+| “Stop.” | Yields as soon as Vapi recognizes the interruption phrase. One word is enough here. |
+| “The street name is different.” | Yields once Vapi recognizes three words. |
+
+You can add your own words and phrases to either list. Try the ones your callers actually use, and save the interruption list for phrases that clearly ask the assistant to give up the floor.
+
+After an interruption, `backoffSeconds: 1` keeps assistant audio quiet for one second. Say Jordan starts with “Hold on,” pauses briefly, then gives the correct street name. That quiet window gives him room to finish. Even if the pipeline detects an endpoint during the pause, the assistant’s audio stays blocked until the backoff ends. This helps keep the two speakers from cutting each other off again. [Backoff seconds](https://docs.vapi.ai/customization/voice-pipeline-configuration#backoff-seconds)
 
 ### Assistant speech in conversation history
 
