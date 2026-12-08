@@ -8,14 +8,14 @@ type Question = {
 export const chapterQuestions = {
   1: [
     {
-      prompt: "Say you want to greet Jordan by name just for this call. The next caller should hear the standard greeting. How can you do that with Avenford’s saved assistant?",
+      prompt: "You want to try a different language model from the same provider for Jordan’s call. How can you reuse Avenford’s saved assistant and keep its usual model for future calls?",
       choices: [
         "Send a complete inline assistant for Jordan’s call.",
-        "Use the saved assistant and send a first-message override for Jordan’s call.",
-        "Edit and publish the saved assistant’s first message.",
+        "Use the saved assistant and send a model override for Jordan’s call.",
+        "Edit and publish the saved assistant’s model.",
       ],
       answer: 1,
-      explanation: "Use the saved assistant with a per-call override. A transient assistant would need its own inline configuration. Publishing an edit changes the saved configuration for future calls that use that version.",
+      explanation: "Send the saved assistant’s ID with the new model in assistantOverrides. Jordan’s call uses the override. The next call without an override uses the saved model.",
     },
   ],
   2: [
