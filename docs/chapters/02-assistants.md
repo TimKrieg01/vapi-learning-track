@@ -306,17 +306,31 @@ Now apply LiveKit to the same assistant. LiveKit uses the context in the transcr
 
 Return to the assistant in the Dashboard and start a fresh test call. Repeat **“My policy number is A B one two … three four”** with the same pause, then try **“Okay”** again. Did it wait for the full number? Did the short reply still feel quick?
 
-Now add `300 +` in front of the current `startSpeakingPlan.smartEndpointingPlan.waitFunction` expression to give the caller an extra 300 milliseconds. Save the change and repeat both phrases in a fresh call. Listen for whether the extra time helps with the number and how it changes the response to “Okay.”
+Open the call’s **Logs** tab and find **Endpointing triggered** for one of those turns. Expand the entry and check that the provider is `livekit`. Compare the time from the final transcript to that entry with the time you saw in the Vapi heuristics exercise. Try both the short reply and the policy number.
+
+This configuration sets `startSpeakingPlan.smartEndpointingPlan.waitFunction` to the following expression. It returns a wait in milliseconds from LiveKit’s estimate `x`. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
+
+```text
+2000 / (1 + exp(-10 * (x - 0.5)))
+```
+
+If you want to hear what an extra pause sounds like, try this version. Adding `300 +` gives every turn another 300 milliseconds of endpointing wait, whatever value LiveKit supplies for `x`. Save the change and repeat both phrases in a fresh call. Listen for whether the extra time helps with the number and how it feels after “Okay.”
+
+```text
+300 + 2000 / (1 + exp(-10 * (x - 0.5)))
+```
 
 ### 3. Let Deepgram Flux detect the end of the turn
 
-For the last call, let the transcriber make the decision. End the call and apply Deepgram Flux endpointing. This turns off the separate smart endpointing plan so Flux can listen for the end of the turn using both the audio and what was said. The `eotThreshold` controls how confident Flux needs to be, and `eotTimeoutMs` caps how long it can wait. [Deepgram Flux configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#deepgram-flux-configuration)
+For the last call, let the transcriber make the decision. Apply Deepgram Flux endpointing to turn off the separate smart endpointing plan. Flux listens for the end of the turn using both the audio and what was said. The `eotThreshold` controls how confident Flux needs to be, and `eotTimeoutMs` caps how long it can wait. [Deepgram Flux configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#deepgram-flux-configuration)
 
 <AssistantApply config="/resources/assistants/learning-track-deepgram-flux.json" label="Deepgram Flux endpointing" :requires-starter="true" />
 
 Go back to the Dashboard and start a new test call. Repeat the policy number and the quick **“Okay”** at the same pace. Compare where the assistant starts responding in each call. If all three handle the number, try a slightly longer pause in each configuration and see where the behavior starts to differ.
 
-Open this call’s **Logs** tab and find another `EndOfTurn`. This time Vapi can use Flux’s signal to end the turn. Compare the gap to **Endpointing triggered** with the three-second gap from the long-wait exercise. That fixed timer is gone, so the model can start as soon as Flux signals that the caller is done.
+Open this call’s **Logs** tab and find `EndOfTurn` and **Deepgram flux final transcript** for the same turn. Look for the model request starting at nearly the same time or shortly afterward. When Flux decides the turn has ended, there’s no separate **Endpointing triggered** entry for that decision. Vapi can send the final transcript to the LLM as soon as it arrives, without waiting for the heuristic timer or LiveKit. [Endpointing decision order](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+
+Expand `EndOfTurn` and look in `attributes.message` for `end_of_turn_confidence`. Compare it with the configured `transcriber.eotThreshold` of `0.7` on a turn that Flux ended based on confidence. If the event shows a timeout trigger, Flux can end the turn even when the score is below the threshold. [Flux event fields](https://developers.deepgram.com/reference/speech-to-text/listen-flux) · [Flux end-of-turn parameters](https://developers.deepgram.com/docs/flux/configuration)
 
 ### 4. Use your own endpointing server
 
