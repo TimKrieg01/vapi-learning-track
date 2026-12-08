@@ -336,6 +336,12 @@ Expand `EndOfTurn` and look in `attributes.message` for `end_of_turn_confidence`
 
 Suppose Avenford needs a longer pause whenever a policy number is still incomplete. You can give that decision to your own endpointing server. Vapi sends it the current transcript, and your server returns `timeoutSeconds` to tell Vapi how long to wait before treating the turn as complete. [Custom endpointing model configuration](https://docs.vapi.ai/customization/voice-pipeline-configuration#custom-endpointing-model-configuration)
 
+::: tip Start with your transcriber’s built-in endpointing
+For most use cases, start with a transcriber that can use context to decide when the caller has finished. Deepgram Flux, Soniox, and supported AssemblyAI models are good places to look. Leave `startSpeakingPlan.smartEndpointingPlan` unset so Vapi can use the transcriber’s end-of-turn signal.
+
+Check which models support your callers’ languages and what you can tune. Then try a quick “Okay” and a paused policy number, just as you did with Jordan’s call. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Native endpointing in Vapi](https://docs.vapi.ai/customization/voice-pipeline-configuration#start-speaking-process)
+:::
+
 ### Interruption detection
 
 Suppose the assistant reads back the accident location and Jordan cuts in to correct the street name. The assistant needs to stop and give Jordan the floor. Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while Jordan continues. The `user-interrupted` event can identify the interrupted LLM turn. If you need to verify that the upstream request was canceled, check with your model provider separately. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
