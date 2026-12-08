@@ -30,7 +30,7 @@ Let’s configure the three parts that handle Jordan’s call: the transcriber, 
 
 ### Start with what Jordan says
 
-To help Jordan, the assistant first needs to know what they said. The `transcriber` converts Jordan’s audio into text for the rest of the pipeline. Choose a provider such as Deepgram, AssemblyAI, or Soniox and a speech recognition model that supports your callers’ languages. Depending on the model, you can set a language, enable multilingual recognition, or supply vocabulary hints.
+To help Jordan, the assistant first needs to know what he said. The `transcriber` converts Jordan’s audio into text for the rest of the pipeline. Choose a provider such as Deepgram, AssemblyAI, or Soniox and a speech recognition model that supports your callers’ languages. Depending on the model, you can set a language, enable multilingual recognition, or supply vocabulary hints.
 
 On a test call, check the transcript for the details Avenford needs, such as street names and policy numbers. If a street name is already wrong in the transcript, start by checking the audio and transcriber settings. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
 
@@ -59,7 +59,7 @@ Choose an LLM that can follow your workflow and use the tools you’ll add later
 Put the system prompt in a message with `role: "system"` under `model.messages`. Think of it as the instructions you’d give a new colleague before their first shift:
 
 - **Set the role and scope.** Avenford’s assistant takes the initial report for motor or home incidents. It can say what happens next without promising coverage.
-- **Write for a conversation.** Ask one short question at a time. If Jordan already said where it happened, move to the next missing detail. Read back anything they may need to correct.
+- **Write for a conversation.** Ask one short question at a time. If Jordan already said where it happened, move to the next missing detail. Read back anything he may need to correct.
 - **Give it a path through the call.** Establish what happened, collect the details relevant to the type of claim, then summarize. Show how to recover if it mishears the caller or can’t help.
 - **Make the boundaries concrete.** Use fictional details in this walkthrough. Don’t ask for payment details or government IDs. The starter can summarize a report, but it has no tool to file one.
 
@@ -130,7 +130,7 @@ Picture what Jordan hears when the call connects. Avenford can give every caller
 
 If Jordan should speak first, choose `assistant-waits-for-user`. If the assistant should speak first and generate an opening that fits the context, choose `assistant-speaks-first-with-model-generated-message`. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
-Jordan might start explaining what happened before the greeting finishes. Set `firstMessageInterruptionsEnabled` to `true` if the assistant should let them cut in. Later interruptions are handled by `stopSpeakingPlan`, which you’ll try after the first call. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
+Jordan might start explaining what happened before the greeting finishes. Set `firstMessageInterruptionsEnabled` to `true` if the assistant should let him cut in. Later interruptions are handled by `stopSpeakingPlan`, which you’ll try after the first call. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
 ### Liquid variables
 
@@ -222,7 +222,7 @@ You’ve just put the whole conversation together. If the assistant jumped in du
 
 ### Turn-taking with a fixed silence timer
 
-Imagine Avenford’s assistant asks Jordan, “Ready to continue?” Jordan says “Okay,” and the assistant asks for their policy number. A simple timer treats half a second of silence as the end of each turn and sends the transcript to the LLM. That works for “Okay.” What happens when Jordan pauses to find the next few digits?
+Imagine Avenford’s assistant asks Jordan, “Ready to continue?” Jordan says “Okay,” and the assistant asks for his policy number. A simple timer treats half a second of silence as the end of each turn and sends the transcript to the LLM. That works for “Okay.” What happens when Jordan pauses to find the next few digits?
 
 ![Caller and assistant timeline. The fixed timer ends the policy number turn before the final two digits.](/diagrams/fixed-silence-endpointing.svg)
 
@@ -399,7 +399,7 @@ Use `triggerResponseEnabled: true` when you want the assistant to respond right 
 
 ## Assistant hooks
 
-Picture Jordan setting the phone down to look for paperwork. Avenford can give them time to search and then ask if they’re still there. A **hook** lets you define the event, any conditions, and what Vapi should do when it occurs. For this call, use `customer.speech.timeout` to speak a prompt after 12 seconds of silence, up to twice. A hook can also run a tool without waiting for the model to make that decision. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
+Picture Jordan setting the phone down to look for paperwork. Avenford can give him time to search and then ask if he’s still there. A **hook** lets you define the event, any conditions, and what Vapi should do when it occurs. For this call, use `customer.speech.timeout` to speak a prompt after 12 seconds of silence, up to twice. A hook can also run a tool without waiting for the model to make that decision. [Idle message configuration](https://docs.vapi.ai/assistants/idle-messages#configuration)
 
 ```json
 {
