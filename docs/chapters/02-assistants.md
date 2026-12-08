@@ -261,28 +261,30 @@ As new partial transcripts arrive, the heuristic reevaluates which timer applies
 
 Start another test call in the Dashboard. Say **“My policy number is A B one two … three four.”** Read it naturally, with a short pause after “two” as if you were checking the next digits. Listen for whether the assistant starts responding before “three four.” On another turn, answer a question with a quick **“Okay”** and notice how long it takes to respond. Keep those two timings in mind for the next calls.
 
-#### Tune one timer and check the call logs
+#### Try deliberately long waits
 
-What changes if you give a punctuated reply half a second instead of a tenth? Apply the 500 ms wait below to find out. You’ll keep the Vapi provider and change just `onPunctuationSeconds`.
+Now exaggerate the waits so you can hear exactly what the timers do. Keep Vapi endpointing and wait **2 seconds** after a number, **3 seconds** after punctuation, and **3 seconds** without punctuation. Three seconds is the API maximum for these timers. These settings are for the exercise. On a real call, a pause that long after “Okay” can make the assistant sound like it stopped listening.
 
-<AssistantApply config="/resources/assistants/learning-track-vapi-punctuation.json" label="Vapi endpointing with a 500 ms punctuation wait" :requires-starter="true" />
+<AssistantApply config="/resources/assistants/learning-track-vapi-punctuation.json" label="Vapi endpointing with deliberately long waits" :requires-starter="true" />
 
 ```json
 {
   "startSpeakingPlan": {
     "smartEndpointingPlan": { "provider": "vapi" },
     "transcriptionEndpointingPlan": {
-      "onNumberSeconds": 0.5,
-      "onPunctuationSeconds": 0.5,
-      "onNoPunctuationSeconds": 1.5
+      "onNumberSeconds": 2,
+      "onPunctuationSeconds": 3,
+      "onNoPunctuationSeconds": 3
     }
   }
 }
 ```
 
-Make a fresh test call and say something short, like “I’m ready.” Then open the call under **Logs → Calls**. If you have detailed pipeline logs, look at the last relevant transcript update and when the model turn began. When the punctuation rule wins, look for roughly **500 ms** between them. The reply you hear comes later, once the model and voice have done their work. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+Make a fresh test call. Repeat the policy number with the same pause after “two,” then give a quick **“Okay”** on another turn. Did the extra wait give you time to finish the number? How long did it take to get a reply to “Okay”? Compare both with your first call and notice when the silence starts to feel unnatural.
 
-To give callers more time between digits, increase `onNumberSeconds`. To respond sooner to speech that comes through without punctuation, lower `onNoPunctuationSeconds`. Try one change at a time. The next Apply button restores the default Vapi timers as it switches to LiveKit.
+To see which part of that delay comes from endpointing, open **Logs → Calls**. If detailed pipeline logs are available, compare the last relevant transcript update with the start of the model turn. Check whether the transcript ended in a number, with punctuation, or without it. The audible reply comes later because the model still needs to generate it and the voice provider needs to turn it into audio. [Call logs](https://docs.vapi.ai/observability/logs/call-logs) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+
+With heuristics, you tune each timer to balance two things: giving callers time to finish and responding quickly when they’re done. LiveKit uses the transcript’s context to estimate whether a short reply is complete or a longer thought is still in progress. That gives it a way to make different decisions for “Okay” and a half-read policy number. The next Apply button restores the default Vapi timers as it switches to LiveKit.
 
 ### 2. Try LiveKit and adjust the wait
 

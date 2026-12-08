@@ -217,9 +217,9 @@
         "provider": "vapi"
       },
       "transcriptionEndpointingPlan": {
-        "onNumberSeconds": 0.5,
-        "onPunctuationSeconds": 0.5,
-        "onNoPunctuationSeconds": 1.5
+        "onNumberSeconds": 2,
+        "onPunctuationSeconds": 3,
+        "onNoPunctuationSeconds": 3
       }
     },
     "keypadInputPlan": {
