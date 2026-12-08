@@ -241,7 +241,7 @@ After “three four,” the assistant waits a little in case there are more digi
 You’ve seen how the same pause can mean two different things. In Vapi, you can tune how your assistant handles it with `startSpeakingPlan`. You have four ways to choose what decides when the caller’s turn ends.
 
 - **Vapi** (`smartEndpointingPlan.provider: "vapi"`) uses rules based on the transcript, even if your transcriber can detect turns itself. Leave out `transcriptionEndpointingPlan` to use the default timers.
-- **LiveKit** (`smartEndpointingPlan.provider: "livekit"`) uses a turn detector for English conversations.
+- **LiveKit** (`smartEndpointingPlan.provider: "livekit"`) uses the English conversation transcript to estimate whether the caller has finished their turn.
 - **Custom endpointing** (`smartEndpointingPlan.provider: "custom-endpointing-model"`) lets your server return its own wait time.
 - **Off** means leaving out `smartEndpointingPlan`. If your transcriber has built-in turn detection, like Deepgram Flux, Vapi uses it first even when you’ve supplied `transcriptionEndpointingPlan`. Without a built-in signal, Vapi can use the transcript timers.
 
@@ -286,7 +286,7 @@ To give callers more time between digits, increase `onNumberSeconds`. To respond
 
 ### 2. Try LiveKit and adjust the wait
 
-Let’s see what changes when the detector can consider the conversation. End the call and apply LiveKit to the same assistant. Its `waitFunction` turns the detector’s estimate into a wait in milliseconds. Use English for this comparison, since that’s what Vapi’s LiveKit endpointing supports. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
+Let’s see what changes when a text-based detector can use the transcript’s context. End the call and apply LiveKit to the same assistant. LiveKit estimates from the transcript whether the caller is done, and its `waitFunction` converts that estimate into a wait in milliseconds. Use English for this comparison, since that’s what Vapi’s LiveKit endpointing supports. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
 
 <AssistantApply config="/resources/assistants/learning-track-livekit.json" label="LiveKit smart endpointing" :requires-starter="true" />
 
