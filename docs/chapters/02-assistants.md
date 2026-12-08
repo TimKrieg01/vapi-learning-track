@@ -346,11 +346,9 @@ Check which models support your callers’ languages and what you can tune. Then
 
 Suppose the assistant reads back the wrong street name and Jordan cuts in to correct it. Use `stopSpeakingPlan` to configure when the assistant stops speaking and gives him the floor.
 
-These settings govern interruptions while the assistant is speaking. If the assistant finishes a question and Jordan answers “Okay” while it’s listening, Vapi processes that as normal caller input. The interruption rules don’t filter it out. [Speech configuration](https://docs.vapi.ai/customization/speech-configuration#stop-speaking-plan)
-
 During the readback, Jordan might say “uh-huh” or “that’s exactly right” just to show he’s following along. Both can go in `acknowledgementPhrases` so the assistant keeps speaking. If he actually wants to take over, “Stop” or “Hold on” can go in `interruptionPhrases`. These phrases interrupt as soon as Vapi recognizes them, even though they fall short of the usual word threshold.
 
-Here’s a configuration you can try. For speech outside those lists, `numWords: 3` means the assistant waits for at least three recognized words before it yields. A quick “Okay” on its own falls below that threshold. For interruptions based on how long the caller has been speaking, set `numWords` to `0` and tune `voiceSeconds`. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation) · [Number of words](https://docs.vapi.ai/customization/voice-pipeline-configuration#number-of-words)
+For speech outside those lists, the plan below uses `numWords: 3`. The assistant waits for at least three recognized words before it yields. For interruptions based on how long the caller has been speaking, set `numWords` to `0` and tune `voiceSeconds`. [Interruption evaluation](https://docs.vapi.ai/customization/voice-pipeline-configuration#interruption-evaluation) · [Number of words](https://docs.vapi.ai/customization/voice-pipeline-configuration#number-of-words)
 
 ```json
 {
@@ -372,11 +370,13 @@ Here’s a configuration you can try. For speech outside those lists, `numWords:
 
 You can add your own words and phrases to either list. Try the ones your callers actually use, and save the interruption list for phrases that clearly ask the assistant to give up the floor.
 
+Now let the assistant finish the readback and wait for Jordan’s answer. If he says “That’s exactly right” then, Vapi treats it as normal caller input, even though it’s in `acknowledgementPhrases`. The phrase lists and word threshold only decide what can interrupt the assistant while it’s speaking. [Speech configuration](https://docs.vapi.ai/customization/speech-configuration#stop-speaking-plan)
+
 After an interruption, `backoffSeconds: 1` keeps assistant audio quiet for one second. Say Jordan starts with “Hold on,” pauses briefly, then gives the correct street name. That quiet window gives him room to finish. Even if the pipeline detects an endpoint during the pause, the assistant’s audio stays blocked until the backoff ends. This helps keep the two speakers from cutting each other off again. [Backoff seconds](https://docs.vapi.ai/customization/voice-pipeline-configuration#backoff-seconds)
 
 ### Assistant speech in conversation history
 
-Jordan cuts in just after the assistant says, “I found your claim.” The model had also written “Your reference is CL-4821,” but that part hadn’t played yet. Should the next turn see the reply as written or as heard?
+Now imagine the assistant starts a reply with “I found your claim.” Jordan cuts in as soon as he hears that sentence. The model had already written the next line, “Your reference is CL-4821,” but the assistant hadn’t played it yet. Should the next model turn see the whole reply or just the part Jordan heard?
 
 By default, `modelOutputInMessagesEnabled` is `false`, so the cascaded pipeline uses a transcript of the assistant’s audio. That better reflects what Jordan heard. Set it to `true` to keep the exact generated wording and avoid speech recognition errors in the history. In that case, the next turn can see the full reply, including the reference that never played. [Create Assistant API](https://docs.vapi.ai/api-reference/assistants/create)
 
