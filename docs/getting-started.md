@@ -1,12 +1,14 @@
 # Getting started
 
-Before we follow Jordan’s call, sign in to Vapi. You’ll use the same organization throughout the walkthrough, from your first assistant to tools, handoffs, and call review.
+Imagine Jordan calling **Avenford Insurance**, a fictional insurer, to report a car accident. You’ll follow that call through this learning track. First you’ll build an assistant that can listen and ask what happened. Then you’ll connect it to tools, bring in a specialist when needed, and check how the call went.
+
+To try each step as you go, sign in to Vapi and use the same organization throughout the walkthrough.
 
 ## Sign in to Vapi
 
 Open the [Vapi Dashboard](https://dashboard.vapi.ai) and sign up for a free account or sign in. Vapi creates an organization for you when you sign up. If you already have an organization, you can use it for the walkthrough. Use fictional caller details throughout.
 
-When you sign up for a new account, you’ll get **$5 in starter credits**. That should give you plenty of room to try the calls as you build. If you run out of credits or get stuck on setup, reach out to your contact here at Vapi or [get in touch with Support](https://docs.vapi.ai/support). If you need help choosing a plan or setting up an EU organization, [talk to our Sales team](https://vapi.ai/sales). [Pricing](https://vapi.ai/pricing)
+When you sign up for a new account, you’ll get **$5 in starter credits**. That should give you plenty of room to try the calls as you build. If you run out of credits or get stuck on setup, reach out to your Vapi contact or [get in touch with Support](https://docs.vapi.ai/support). If you need help choosing a plan or setting up an EU organization, [contact Sales](https://vapi.ai/sales). [Pricing](https://vapi.ai/pricing)
 
 ## Connect the learning track
 

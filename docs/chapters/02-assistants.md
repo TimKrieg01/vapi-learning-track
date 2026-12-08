@@ -136,7 +136,7 @@ If Jordan calls in and your server chooses who answers, the same variables can c
 
 ### Speech quality and resilience
 
-Picture Jordan calling from a busy road. The transcriber needs to hear their account over the traffic. The starter enables smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. We use Krisp for smart denoising. You can also configure Fourier denoising if you need more control. Start by comparing the audio and transcript with noise similar to what your callers actually hear. Denoising helps with noisy input. A provider fallback helps when a voice or transcriber fails. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
+Picture Jordan calling from a busy road. The transcriber needs to hear their account over the traffic. The starter enables smart denoising with `backgroundSpeechDenoisingPlan.smartDenoisingPlan.enabled`. Vapi uses Krisp for smart denoising. You can also configure Fourier denoising if you need more control. Start by comparing the audio and transcript with noise similar to what your callers actually hear. Denoising helps with noisy input. A provider fallback helps when a voice or transcriber fails. [Background speech denoising](https://docs.vapi.ai/documentation/assistants/conversation-behavior/background-speech-denoising)
 
 ### Artifact plan
 
@@ -252,7 +252,7 @@ Suppose Avenford needs a longer pause whenever a policy number is still incomple
 
 ### Interruption detection
 
-So far you’ve been deciding when the assistant should start speaking. What if the caller needs to jump in once it’s talking? Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, we clear the speech pipeline and use `backoffSeconds` to hold assistant audio briefly while the caller continues. The `user-interrupted` event can identify the interrupted LLM turn. If you need to verify that the upstream request was canceled, check with your model provider separately. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
+So far you’ve been deciding when the assistant should start speaking. What if the caller needs to jump in once it’s talking? Set `stopSpeakingPlan.numWords` to wait for recognized words, or use `0` with `voiceSeconds` to interrupt based on voice activity. When an interruption qualifies, Vapi clears the speech pipeline and uses `backoffSeconds` to hold assistant audio briefly while the caller continues. The `user-interrupted` event can identify the interrupted LLM turn. If you need to verify that the upstream request was canceled, check with your model provider separately. [Stop speaking process](https://docs.vapi.ai/customization/voice-pipeline-configuration#stop-speaking-process) · [User interrupted event](https://docs.vapi.ai/server-url/events#user-interrupted)
 
 A caller can also resume **before the assistant starts speaking**. Deepgram Flux has an optional early-generation flow where `EagerEndOfTurn` lets an integration start preparing a reply and `TurnResumed` signals that it should discard the draft and keep listening. That behavior depends on how the integration handles the events. [Deepgram’s eager end-of-turn guide](https://developers.deepgram.com/docs/flux/voice-agent-eager-eot)
 
@@ -283,7 +283,7 @@ Suppose Avenford needs a record that Jordan reached Claims Intake, but has no re
 | --- | --- |
 | Turn off audio recording or omit the transcript | Set `artifactPlan.recordingEnabled` or `artifactPlan.transcriptPlan.enabled` to `false`. Review `loggingEnabled` separately. |
 | Ask before recording | Configure `compliancePlan.recordingConsentPlan`. You can ask for an explicit verbal response or play a notice that asks the caller to stay on the line. |
-| Limit what we retain | Check whether Zero Data Retention (ZDR) is available for your organization. With ZDR, we retain the call record and limited operational metrics. ZDR keeps recordings, transcripts, messages, summaries, and detailed pipeline logs out of our stored data. |
+| Limit what Vapi retains | Check whether Zero Data Retention (ZDR) is available for your organization. With ZDR, Vapi retains the call record and limited operational metrics. Vapi skips storing recordings, transcripts, messages, summaries, and detailed pipeline logs. |
 | Handle regulated data | Review HIPAA or PCI requirements and eligible providers for the use case. HIPAA mode and ZDR are mutually exclusive. |
 | Screen caller transcripts | Use `compliancePlan.securityFilterPlan` to configure filtering before transcript text reaches the model. Keep identity verification and tool authorization in your backend. |
 

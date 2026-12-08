@@ -2,7 +2,7 @@
 
 What has to happen between a caller saying hello and an assistant helping them? Start with one call and follow it through Vapi. You’ll meet the pieces you’ll use in later chapters and see where to look when you’re ready to configure them.
 
-You decide what the assistant should do and which systems it can use. We connect it to your callers, run the conversation through the speech and model providers you choose, and call your tools when the assistant needs them. When the call ends, you have a call record to inspect.
+You decide what the assistant should do and which systems it can use. Vapi connects it to your callers, runs the conversation through the speech and model providers you choose, and calls your tools when the assistant needs them. When the call ends, you have a call record to inspect.
 
 Meet **Avenford Insurance**, the fictional insurer we’ll build for throughout the guide. Jordan calls after a car accident. At first, one assistant can greet Jordan and explain what information to prepare. As you add tools and specialist assistants, the same service can verify Jordan’s identity, take the claim, answer policy questions, and report how the call went.
 
