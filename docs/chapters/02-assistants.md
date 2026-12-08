@@ -300,7 +300,7 @@ With heuristics, you tune each timer to balance two things: giving callers time 
 
 ### 2. Try LiveKit and adjust the wait
 
-Let’s see what changes when a text-based detector can use the transcript’s context. End the call and apply LiveKit to the same assistant. LiveKit estimates from the transcript whether the caller is done, and its `waitFunction` converts that estimate into a wait in milliseconds. Use English for this comparison, since that’s what Vapi’s LiveKit endpointing supports. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
+Now apply LiveKit to the same assistant. LiveKit uses the context in the transcript to estimate whether the caller has finished their turn. Its `waitFunction` turns that estimate into a wait in milliseconds. Use English for this comparison, since that’s what Vapi’s LiveKit endpointing supports. [LiveKit’s wait function](https://docs.vapi.ai/customization/voice-pipeline-configuration#livekits-wait-function)
 
 <AssistantApply config="/resources/assistants/learning-track-livekit.json" label="LiveKit smart endpointing" :requires-starter="true" />
 
