@@ -150,7 +150,7 @@ For the first browser call, you can leave most call settings alone. Revisit them
 
 Let’s create the **Avenford FNOL assistant**. It handles the first notice of loss (FNOL) conversation for a fictional motor or home claim. It asks what happened and summarizes what it heard. This starter has no tools attached, so it can practice intake without filing a claim or looking up a policy.
 
-If this is your first Apply, follow [Getting started](../getting-started.md) to connect your demo organization first.
+If this is your first Apply, follow [Getting started](../getting-started.md) to connect your organization first.
 
 <AssistantApply config="/resources/assistants/learning-track-simple.json" label="Avenford FNOL assistant" />
 

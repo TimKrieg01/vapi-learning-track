@@ -8,7 +8,7 @@ Meet **Avenford Insurance**, the fictional insurer we’ll build for throughout 
 
 ## Take a quick Dashboard tour
 
-If you haven’t connected your demo organization yet, start with [Getting started](../getting-started.md). Then take five minutes in your Vapi Dashboard. Open **Assistants**, **Tools**, and **Squads** to see where you’ll build. Find **Logs → Calls** for individual call records and look for **Boards** and **Monitoring** under **Observe** to see where you’ll check how your assistants are doing over time. An empty demo organization is a good starting point. You’ll see these areas fill in as you work through the track.
+If you haven’t connected your organization yet, start with [Getting started](../getting-started.md). Then take five minutes in your Vapi Dashboard. Open **Assistants**, **Tools**, and **Squads** to see where you’ll build. Find **Logs → Calls** for individual call records and look for **Boards** and **Monitoring** under **Observe** to see where you’ll check how your assistants are doing over time.
 
 ## The platform ontology
 

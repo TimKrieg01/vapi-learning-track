@@ -13,7 +13,7 @@ hero:
       link: https://docs.vapi.ai/
 features:
   - title: Build as you read
-    details: Set up a demo organization, then follow a call through Vapi. As you go, use the Apply buttons to try configurations and see if you can predict what the assistant does next.
+    details: Sign in to Vapi, then follow a call through your organization. As you go, use the Apply buttons to try configurations and see if you can predict what the assistant does next.
   - title: Follow a call to Avenford Insurance
     details: Jordan needs to report an accident. You’ll start with a greeting, then teach the assistant how to verify Jordan, bring in a specialist, and leave a record of how the call went.
 ---
