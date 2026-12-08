@@ -20,6 +20,8 @@ Assume the reader is new to Vapi and may open a page directly. Introduce a chara
 
 Teach the first implementation through Jordan’s call at Avenford. When you introduce a capability, show why the call needs it, which options matter, what configuration to start with, and what to check on a test call. Verify API shapes and behavior against Vapi’s guides and API reference. Use links for provider-specific options and deeper reference material.
 
+For foundational concepts, lead with what the component does and how it fits into the system. Keep Jordan’s call as the thread through the build. Use a scene when it makes a decision or a behavior easier to understand.
+
 The full track prepares people to build on Vapi professionally. Expect learners to work through every chapter and encounter all the main capabilities before treating the track as complete. Put **Check your understanding** after the teaching content and before **Further documentation**.
 
 ## Planned learning-track content

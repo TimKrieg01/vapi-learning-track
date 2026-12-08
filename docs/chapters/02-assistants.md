@@ -6,7 +6,7 @@ Imagine Jordan calling Avenford to report a car accident. What should the assist
 
 A conversation moves in **turns**. The caller says something, the assistant responds, and either can pause or interrupt. **Turn-taking** is how the assistant decides when to listen, when to respond, and when to yield.
 
-In a **cascaded** assistant, a transcriber converts the caller’s audio to text, a language model (LLM) generates a reply, and text-to-speech (TTS) turns it into audio. The walkthrough in this chapter uses this pipeline.
+In a **cascaded** assistant, a transcriber converts the caller’s audio to text, a large language model (LLM) generates a reply, and text-to-speech (TTS) turns it into audio. The walkthrough in this chapter uses this pipeline.
 
 ```mermaid
 flowchart LR
@@ -26,11 +26,13 @@ Think of an assistant as the set of decisions you make about a call. You give it
 
 ## Core conversation configuration
 
-Let’s build the assistant in the order Jordan will experience it. First it needs to hear the caller. Then it needs to decide what to say and speak the reply.
+Let’s configure the three parts that handle Jordan’s call: the transcriber, the large language model, and the voice. Once those are in place, we can decide how the assistant opens the call.
 
 ### Start with what Jordan says
 
-Jordan says where the accident happened. If the street name comes through wrong, the assistant starts with the wrong information. The `transcriber` turns Jordan’s audio into text for the model. You can choose a transcription provider such as Deepgram, AssemblyAI, or Soniox. Start with a model that supports your callers’ languages. Depending on the model, you can choose a language, use multilingual recognition, or add vocabulary hints. In a test call, check whether the transcript gets street names, policy numbers, and quick replies like “yes” right before you try to fix a misunderstanding in the prompt. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
+To help Jordan, the assistant first needs to know what they said. The `transcriber` converts Jordan’s audio into text for the rest of the pipeline. Choose a provider such as Deepgram, AssemblyAI, or Soniox and a speech recognition model that supports your callers’ languages. Depending on the model, you can set a language, enable multilingual recognition, or supply vocabulary hints.
+
+On a test call, check the transcript for the details Avenford needs, such as street names and policy numbers. If a street name is already wrong in the transcript, start by checking the audio and transcriber settings. [Transcriber providers](https://docs.vapi.ai/providers/transcriber/overview) · [Deepgram](https://docs.vapi.ai/providers/transcriber/deepgram)
 
 Here’s the transcriber from the starter. Flux can detect the end of a turn itself, and we’ll let it do that later so you can hear the difference. Its confidence and timeout settings live here under `transcriber`.
 
@@ -46,11 +48,13 @@ Here’s the transcriber from the starter. Flux can detect the end of a turn its
 }
 ```
 
-If the transcriber disconnects halfway through Jordan’s description, a backup can help the call carry on. List the configurations you want Vapi to try in `transcriber.fallbackPlan.transcribers`, in order. If you enable `fallbackPlan.autoFallback.enabled`, Vapi can choose an alternative after those backups are exhausted. Pick explicit backups when you need to control which providers handle the audio. Test the next turn after a switch. The backup gets new audio from the point it connects, so Jordan may need to repeat a detail. If the replacement lacks Flux’s native turn detection, the turn timing can change too. [Transcriber fallbacks](https://docs.vapi.ai/customization/transcriber-fallback-plan)
+To keep transcription going if the primary provider fails, list the backups you want Vapi to try in `transcriber.fallbackPlan.transcribers`, in order. If you enable `fallbackPlan.autoFallback.enabled`, Vapi can choose an alternative after those backups are exhausted. Pick explicit backups when you need to control which providers handle the audio. Test the next turn after a switch. The backup receives audio from the point it connects, so the caller may need to repeat a detail. If the replacement lacks Flux’s native turn detection, the turn timing can change too. [Transcriber fallbacks](https://docs.vapi.ai/customization/transcriber-fallback-plan)
 
 ### Give the model a job
 
-Suppose Jordan gives the location and then corrects it. The assistant should use the new location and move on to the next missing detail. The `model` reads the conversation and decides what to say or do. When you compare models, replay that same correction and see whether each one follows it without asking Jordan to start over. Then check response time, cost, and support for the tools you’ll add later. Start with a clear prompt before tuning model-specific settings such as `maxTokens` and `temperature`. [Model providers](https://docs.vapi.ai/providers/model/overview) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
+Once the transcriber has turned Jordan’s words into text, the **large language model (LLM)** uses that text, the conversation history, and the assistant’s instructions to decide what to say or do next. In the Vapi configuration, the top-level `model` object configures this LLM. The speech recognition and speech synthesis models have their own settings under `transcriber` and `voice`.
+
+Choose an LLM that can follow your workflow and use the tools you’ll add later. Compare candidates on the same calls, then check response time and cost. Start with clear instructions before tuning model-specific settings such as `maxTokens` and `temperature`. [Model providers](https://docs.vapi.ai/providers/model/overview) · [Voice-to-voice latency](https://docs.vapi.ai/assistants/model-intelligence/understanding-latency)
 
 Put the system prompt in a message with `role: "system"` under `model.messages`. Think of it as the instructions you’d give a new colleague before their first shift:
 
@@ -80,11 +84,11 @@ When you connect your claims system in Chapter 3, you can attach saved tools wit
 
 ### Choose how the reply sounds
 
-When the assistant reads Jordan’s details back, the reply needs to be easy to follow over the phone. The `voice` turns the reply into speech. You can choose one of Vapi’s own voices or use a provider such as Cartesia or ElevenLabs. Set the provider and `voiceId`, plus a synthesis model if your provider requires one. Listen to how the same voice handles a greeting, a policy number, and the next steps before settling on it. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
+The LLM’s reply is text. The `voice` configuration tells Vapi how to turn that text into speech. You can choose one of Vapi’s own voices or use a provider such as Cartesia or ElevenLabs. Set the provider and `voiceId`, plus a synthesis model if your provider requires one. Before settling on a voice, listen to how it handles Avenford’s greeting, a policy number, and a summary of the incident. [Voice providers](https://docs.vapi.ai/providers/voice/overview)
 
 The starter uses Vapi’s Elliot voice at normal speed. If the summary sounds rushed, try slowing down a voice that supports `speed`. Some providers also offer model-specific controls for how the reply sounds, such as speaking style or stability. [Vapi Voice](https://docs.vapi.ai/providers/voice/vapi-voices) · [ElevenLabs voice settings](https://docs.vapi.ai/providers/voice/elevenlabs)
 
-Now listen to the company name in the greeting. If it comes out wrong, use `voice.chunkPlan.formatPlan.replacements` to change the text sent to the voice provider. Here’s the rule from the starter that matches the whole word “Avenford,” ignoring case, and sends “Ay-ven-ford” for synthesis. [Voice formatting plan](https://docs.vapi.ai/assistants/voice-formatting-plan)
+To tune how the voice pronounces a name, use `voice.chunkPlan.formatPlan.replacements` to change the text sent to the voice provider. The starter’s rule matches the whole word “Avenford,” ignoring case, and sends “Ay-ven-ford” for synthesis. [Voice formatting plan](https://docs.vapi.ai/assistants/voice-formatting-plan)
 
 ```json
 {
@@ -111,7 +115,7 @@ Now listen to the company name in the greeting. If it comes out wrong, use `voic
 }
 ```
 
-If the voice provider goes quiet while the assistant is helping Jordan, Vapi can try a backup from `voice.fallbackPlan.voices`. Choose a voice that speaks the same language and listen to how the switch sounds. Using another provider can help during an outage, though some failures can still end the call. [Voice fallbacks](https://docs.vapi.ai/voice-fallback-plan)
+If the primary voice fails, Vapi can try a backup from `voice.fallbackPlan.voices`. Choose a voice that speaks the same language and listen to how the switch sounds. Using another provider can help during an outage, though some failures can still end the call. [Voice fallbacks](https://docs.vapi.ai/voice-fallback-plan)
 
 ### First message and first-message mode
 
